@@ -1,0 +1,47 @@
+services:
+  mariadb:
+    image: mariadb:11
+    container_name: sirh-mariadb
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-sirh_root_dev_only}
+      MARIADB_DATABASE: sirh_identity
+      MARIADB_USER: ${MARIADB_USER:-sirh_app}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-sirh_app_dev_only}
+    ports:
+      - "3306:3306"
+    volumes:
+      - sirh-mariadb-data:/var/lib/mysql
+      - ./docker/mariadb/init-schemas.sql:/docker-entrypoint-initdb.d/01-init-schemas.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: sirh-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    container_name: sirh-azurite
+    restart: unless-stopped
+    profiles:
+      - azure
+    command: "azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0"
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+      - "10002:10002"
+    volumes:
+      - sirh-azurite-data:/data
+
+volumes:
+  sirh-mariadb-data:
+  sirh-azurite-data:

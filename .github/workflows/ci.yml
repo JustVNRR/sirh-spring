@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    name: Format, Static Analysis, Tests & CVE Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Check code formatting (Spotless)
+        run: mvn -B spotless:check
+
+      - name: Strict compile (-Werror) & SpotBugs analysis
+        run: mvn -B test-compile spotbugs:check
+
+      - name: Run full test suite (ArchUnit, Unit & Testcontainers MariaDB IT)
+        run: mvn -B verify
+
+      - name: OWASP Dependency-Check (fail on CVSS >= 4.0)
+        run: mvn -B org.owasp:dependency-check-maven:check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}

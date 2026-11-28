@@ -1,0 +1,79 @@
+package com.sirh.api.config;
+
+import com.sirh.buildingblocks.application.ports.ExpiringDocumentsPort;
+import com.sirh.buildingblocks.application.ports.HumanResourcesLookup;
+import com.sirh.buildingblocks.application.ports.NotificationLookup;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * Fallback inter-module lookup beans active only if the owning module bean is not registered.
+ */
+@Configuration
+public class FallbackPortsConfig {
+
+    @Bean
+    @ConditionalOnMissingBean(HumanResourcesLookup.class)
+    public HumanResourcesLookup fallbackHumanResourcesLookup() {
+        return new HumanResourcesLookup() {
+            @Override
+            public Optional<EmployeeSummary> findEmployeeById(UUID employeeId) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<EmployeeContractProfile> findEmployeeContractProfile(UUID employeeId) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<ActivePositionSummary> findActivePositionByEmployeeId(UUID employeeId) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<PositionDetailSummary> findPositionById(UUID positionId) {
+                return Optional.empty();
+            }
+
+            @Override
+            public boolean isDirectManagerOf(UUID managerEmployeeId, UUID subordinateEmployeeId) {
+                return false;
+            }
+
+            @Override
+            public List<UUID> findDirectSubordinateIds(UUID managerEmployeeId) {
+                return List.of();
+            }
+        };
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(NotificationLookup.class)
+    public NotificationLookup fallbackNotificationLookup() {
+        return employeeId -> 0L;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(ExpiringDocumentsPort.class)
+    public ExpiringDocumentsPort fallbackExpiringDocumentsPort() {
+        return new ExpiringDocumentsPort() {
+            @Override
+            public List<ExpiringDocumentItem> findExpiringDocuments(LocalDate minExpiryDate, LocalDate maxExpiryDate) {
+                return List.of();
+            }
+
+            @Override
+            public void markExpiryReminder30Sent(UUID documentId, Instant sentAtUtc) {}
+
+            @Override
+            public void markExpiryReminder7Sent(UUID documentId, Instant sentAtUtc) {}
+        };
+    }
+}

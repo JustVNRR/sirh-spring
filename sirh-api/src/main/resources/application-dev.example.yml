@@ -1,0 +1,31 @@
+# Copy this file to application-dev.yml (gitignored) before running locally:
+#   cp sirh-api/src/main/resources/application-dev.example.yml sirh-api/src/main/resources/application-dev.yml
+
+spring:
+  datasource:
+    url: jdbc:mariadb://localhost:3306/sirh_identity?useUnicode=true&characterEncoding=utf8
+    username: sirh_app
+    password: sirh_app_dev_only
+  mail:
+    host: localhost
+    port: 1025
+
+springdoc:
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+sirh:
+  jwt:
+    signing-key: "REPLACE_WITH_LOCAL_DEV_JWT_SIGNING_KEY_MIN_32_CHARS_1234"
+  encryption:
+    master-key: "REPLACE_WITH_DISTINCT_LOCAL_DEV_AES_MASTER_KEY_MIN_32_CHARS!"
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:5173,http://localhost:8080
+  identity:
+    seed-demo-data: true
+    demo-password: "${SIRH_DEMO_PASSWORD:SirhDemo123!}"
+  organization:
+    seed-demo-data: true
+  hr:
+    seed-demo-data: true

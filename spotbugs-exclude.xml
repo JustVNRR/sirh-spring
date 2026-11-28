@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Exclude Spring Boot constructor-injected immutable records/services false positives for EI_EXPOSE_REP -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+        <Or>
+            <Package name="~com\.sirh\..*\.presentation.*"/>
+            <Package name="~com\.sirh\..*\.infrastructure.*"/>
+            <Package name="~com\.sirh\.api\..*"/>
+        </Or>
+    </Match>
+    <!-- Exclude generated / test classes -->
+    <Match>
+        <Class name="~.*Test$"/>
+    </Match>
+    <Match>
+        <Class name="~.*IT$"/>
+    </Match>
+</FindBugsFilter>

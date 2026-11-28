@@ -1,0 +1,385 @@
+@baseUrl = http://localhost:8080
+@adminEmail = admin.rh@nova-conseil.fr
+@managerEmail = manager.rh@nova-conseil.fr
+@employeeEmail = employe.rh@nova-conseil.fr
+@demoPassword = SirhDemo123!
+
+### 1. Health Check (Public)
+GET {{baseUrl}}/health
+Accept: application/json
+
+### 2. Login as Admin/HR (captures accessToken & refreshToken automatically)
+# @name loginAdmin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{demoPassword}}"
+}
+
+> {%
+  client.global.set("accessToken", response.body.accessToken);
+  client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### 3. Get Current Authenticated Profile (/auth/me)
+GET {{baseUrl}}/api/v1/auth/me
+Authorization: Bearer {{accessToken}}
+
+### 4. Rotate Refresh Token
+# @name refreshSession
+POST {{baseUrl}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+> {%
+  client.global.set("accessToken", response.body.accessToken);
+  client.global.set("refreshToken", response.body.refreshToken);
+%}
+
+### 5. List All System Roles (sorted by priority)
+# @name listRoles
+GET {{baseUrl}}/api/v1/roles
+Authorization: Bearer {{accessToken}}
+
+> {%
+  if (response.body && response.body.length > 0) {
+    client.global.set("sampleRoleId", response.body[3].id);
+  }
+%}
+
+### 6. List Full Business Permission Catalog
+GET {{baseUrl}}/api/v1/permissions
+Authorization: Bearer {{accessToken}}
+
+### 7. Get Permissions for a Specific Role
+GET {{baseUrl}}/api/v1/roles/{{sampleRoleId}}/permissions
+Authorization: Bearer {{accessToken}}
+
+### 8. Update Permissions for a Role (ADMIN -> MANAGER allowed, SUPER_ADMIN -> 403)
+PUT {{baseUrl}}/api/v1/roles/{{sampleRoleId}}/permissions
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "permissions": [
+    "employees:read:self",
+    "employees:read:team",
+    "positions:read:self",
+    "positions:read:team"
+  ]
+}
+
+### 9. Forgot Password (OTP sent to Mailpit http://localhost:8025, always 202)
+POST {{baseUrl}}/api/v1/auth/password/forgot
+Content-Type: application/json
+
+{
+  "email": "{{employeeEmail}}"
+}
+
+### 10. Reset Password with 6-digit OTP from Mailpit
+POST {{baseUrl}}/api/v1/auth/password/reset
+Content-Type: application/json
+
+{
+  "email": "{{employeeEmail}}",
+  "otpCode": "123456",
+  "newPassword": "NewSirhPassword1!"
+}
+
+### 11. Change Password (Authenticated)
+POST {{baseUrl}}/api/v1/auth/password/change
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "{{demoPassword}}",
+  "newPassword": "UpdatedSirhPassword1!"
+}
+
+### 12. Logout Current Session
+POST {{baseUrl}}/api/v1/auth/logout
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### 13. Logout All Active Sessions
+POST {{baseUrl}}/api/v1/auth/logout-all
+Authorization: Bearer {{accessToken}}
+
+# ==============================================================================
+# SPRINT 1 — ORGANIZATION & HUMAN RESOURCES
+# ==============================================================================
+
+### 14. List Departments (8 fixed reference entries)
+GET {{baseUrl}}/api/v1/departments
+Authorization: Bearer {{accessToken}}
+
+### 15. List Companies
+GET {{baseUrl}}/api/v1/companies?active=true&page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### 16. Create Company (SIRET Luhn validated)
+POST {{baseUrl}}/api/v1/companies
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Nova Digital",
+  "siret": "35600000000048",
+  "collectiveAgreement": "Syntec",
+  "address": "10 Rue de Lyon",
+  "postalCode": "69002",
+  "city": "Lyon",
+  "country": "France"
+}
+
+### 17. List Locations
+GET {{baseUrl}}/api/v1/locations?page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### 18. List Contract Types
+GET {{baseUrl}}/api/v1/contract-types
+Authorization: Bearer {{accessToken}}
+
+### 19. List Employees (ABAC: HR sees all, Manager sees direct subordinates only)
+GET {{baseUrl}}/api/v1/employees?active=true&page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### 20. Get Employee Detail (ABAC: Self/HR full PII, Manager stripped PII)
+GET {{baseUrl}}/api/v1/employees/01900000-0000-7000-8000-000000000003
+Authorization: Bearer {{accessToken}}
+
+### 21. Create Employee (creates Identity user + unique pro email + AES-256-GCM nationalId)
+POST {{baseUrl}}/api/v1/employees
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "companyId": "01900000-0000-7000-8000-000000000101",
+  "firstName": "Lucas",
+  "lastName": "Bernard",
+  "personalEmail": "lucas.bernard@perso.example",
+  "personalPhone": "+33612345678",
+  "address": "15 Rue Volta, 75003 Paris",
+  "birthDate": "1992-06-18",
+  "nationalId": "192067511122233",
+  "initialPassword": "LucasInitPass#2026!",
+  "roles": ["EMPLOYEE"]
+}
+
+### 22. List Emergency Contacts of Camille Dubois
+GET {{baseUrl}}/api/v1/employees/01900000-0000-7000-8000-000000000003/emergency-contacts
+Authorization: Bearer {{accessToken}}
+
+### 23. Add Emergency Contact (max 2 -> 422 on 3rd, AES-256-GCM encrypted at rest)
+POST {{baseUrl}}/api/v1/employees/01900000-0000-7000-8000-000000000003/emergency-contacts
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "firstName": "Claire",
+  "lastName": "Dubois",
+  "relationship": "Mère",
+  "phoneNumber": "+33699887766",
+  "email": "claire.dubois@example.com"
+}
+
+### 24. List Positions of Camille Dubois
+GET {{baseUrl}}/api/v1/employees/01900000-0000-7000-8000-000000000003/positions
+Authorization: Bearer {{accessToken}}
+
+# ==============================================================================
+# SPRINT 2 — CONTRACTS (NATIVE PDF) & EMPLOYEE DOCUMENTS
+# ==============================================================================
+
+### 25. List Contract Template Variables Catalog
+GET {{baseUrl}}/api/v1/contract-models/variables
+Authorization: Bearer {{accessToken}}
+
+### 26. Create Contract Model (Pebble + Markdown validated)
+# @name createContractModel
+POST {{baseUrl}}/api/v1/contract-models
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "companyId": "01900000-0000-7000-8000-000000000101",
+  "contractTypeId": "{{cdiContractTypeId}}",
+  "name": "Modèle CDI Syntec",
+  "description": "Contrat CDI standard Nova Conseil",
+  "templateContent": "# Contrat de Travail {{ position.contract_type }}\n\nEntre **{{ company.name }}** (SIRET {{ company.siret }}) et **{{ employee.full_name }}**.\n\n- Poste : {{ position.job_title }} ({{ position.department }})\n- Début : {{ position.start_at }}\n- Salaire brut annuel : {{ position.annual_gross_salary }} EUR"
+}
+
+> {%
+  client.global.set("contractModelId", response.body.id);
+%}
+
+### 27. Live Native PDF Preview (No Persistence)
+POST {{baseUrl}}/api/v1/contract-models/{{contractModelId}}/preview
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "positionId": "01900000-0000-7000-8000-000000000303"
+}
+
+### 28. Generate & Encrypt Contract PDF for Camille Dubois's Position
+POST {{baseUrl}}/api/v1/contracts/generate
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "contractModelId": "{{contractModelId}}",
+  "positionId": "01900000-0000-7000-8000-000000000303",
+  "title": "CDI Camille Dubois"
+}
+
+### 29. Get Contract by Position (ABAC Self or HR+ only; Manager -> 403)
+GET {{baseUrl}}/api/v1/contracts/by-position/01900000-0000-7000-8000-000000000303
+Authorization: Bearer {{accessToken}}
+
+### 30. List Employee Documents (ABAC Sensitive & Manager Masking)
+GET {{baseUrl}}/api/v1/employee-documents?employeeId=01900000-0000-7000-8000-000000000003&page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### 31. List Medical Visits (ABAC Medical Secrecy — HR+ all, Employee self only, Manager self only)
+GET {{baseUrl}}/api/v1/medical-visits?employeeId=01900000-0000-7000-8000-000000000003&carriedOut=false&page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### 32. Get Medical Visit Convocation (Decrypted stream — ABAC Medical Secrecy)
+GET {{baseUrl}}/api/v1/medical-visits/{{medicalVisitId}}/convocation-file
+Authorization: Bearer {{accessToken}}
+
+### 33. List My Notifications (ABAC Self)
+GET {{baseUrl}}/api/v1/notifications?isRead=false&page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### 34. Get Unread Notifications Count
+GET {{baseUrl}}/api/v1/notifications/unread-count
+Authorization: Bearer {{accessToken}}
+
+### 35. Mark All My Notifications as Read
+POST {{baseUrl}}/api/v1/notifications/read-all
+Authorization: Bearer {{accessToken}}
+
+### 36. List Welcome Kits (includes global null + contract-specific)
+GET {{baseUrl}}/api/v1/common-documents?isWelcomeKit=true&archived=false&page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### 37. List Staff Representatives (CSE Directory & Harassment Advisors)
+GET {{baseUrl}}/api/v1/staff-representatives?companyId=01900000-0000-7000-8000-000000000101&page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### 38. Create Staff Representative (HR / Admin / CSE)
+POST {{baseUrl}}/api/v1/staff-representatives
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "companyId": "01900000-0000-7000-8000-000000000101",
+  "firstName": "Sophie",
+  "lastName": "Bernard",
+  "email": "sophie.bernard@nova-conseil.fr",
+  "role": "TITULAR_CSE",
+  "harassmentAdvisor": true
+}
+
+### 39. List RSE Ideas (rse:read:all or filtered Self)
+GET {{baseUrl}}/api/v1/rse-ideas?page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### 40. Treat RSE Idea Status (HR rse:treat only)
+PATCH {{baseUrl}}/api/v1/rse-ideas/{{rseIdeaId}}/status
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "status": "IN_REVIEW",
+  "hrComment": "Proposition transmise au comité RSE."
+}
+
+# ==============================================================================
+# SPRINT 5 — STRUCTURED ONBOARDING QUIZZES (US-031 & US-032)
+# ==============================================================================
+
+### 41. Create Onboarding Quiz (Draft — HR quizzes:write)
+# @name createQuiz
+POST {{baseUrl}}/api/v1/onboarding-quizzes
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "companyId": "01900000-0000-7000-8000-000000000101",
+  "title": "QCM Intégration Sécurité & RGPD",
+  "description": "Validation des règles essentielles du livret d'accueil",
+  "passingScorePercent": 80,
+  "questions": [
+    {
+      "questionType": "SINGLE_CHOICE",
+      "prompt": "Quel est le numéro d'urgence européen ?",
+      "explanation": "Le 112 fonctionne dans tous les pays de l'Union européenne.",
+      "displayOrder": 1,
+      "choices": [
+        { "label": "112", "isCorrect": true, "displayOrder": 1 },
+        { "label": "999", "isCorrect": false, "displayOrder": 2 }
+      ]
+    },
+    {
+      "questionType": "MULTIPLE_CHOICE",
+      "prompt": "Quelles pratiques sont obligatoires sur votre poste ?",
+      "explanation": "Le MFA et le verrouillage automatique sont obligatoires.",
+      "displayOrder": 2,
+      "choices": [
+        { "label": "Activer le MFA", "isCorrect": true, "displayOrder": 1 },
+        { "label": "Verrouiller sa session", "isCorrect": true, "displayOrder": 2 },
+        { "label": "Partager ses identifiants", "isCorrect": false, "displayOrder": 3 }
+      ]
+    }
+  ]
+}
+
+> {%
+  client.global.set("quizId", response.body.id);
+%}
+
+### 42. Publish Onboarding Quiz (validates publishability rules -> 200)
+PATCH {{baseUrl}}/api/v1/onboarding-quizzes/{{quizId}}/publish
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "published": true
+}
+
+### 43. Start Quiz Attempt (Zero isCorrect in payload -> 201)
+# @name startQuizAttempt
+POST {{baseUrl}}/api/v1/onboarding-quizzes/{{quizId}}/attempts
+Authorization: Bearer {{accessToken}}
+
+> {%
+  client.global.set("attemptId", response.body.attemptId);
+%}
+
+### 44. Submit Quiz Attempt (ABAC AttemptOwner, exact server-side grading, single submit -> 200 / 409)
+POST {{baseUrl}}/api/v1/onboarding-quizzes/attempts/{{attemptId}}/submit
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "answers": [
+    { "questionId": "{{q1Id}}", "selectedChoiceIds": ["{{q1ChoiceId}}"] }
+  ]
+}
+
+### 45. List Quiz Attempts (quizzes:results:all sees all; Employee sees Self only)
+GET {{baseUrl}}/api/v1/onboarding-quizzes/{{quizId}}/attempts?page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
