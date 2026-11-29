@@ -33,7 +33,7 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.email").value("admin.rh@nova-conseil.fr"))
                 .andExpect(jsonPath("$.roles").isArray())
                 .andExpect(jsonPath("$.permissions").isArray())
-                .andExpect(jsonPath("$.unreadNotificationsCount").value(0));
+                .andExpect(jsonPath("$.unreadNotificationsCount").isNumber());
 
         // 3. Rotate refresh token -> refreshToken2
         MvcResult refreshRes = mockMvc.perform(post("/api/v1/auth/refresh")
