@@ -16,7 +16,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "resident_permit_details", schema = "sirh_hr")
+@Table(name = "resident_permit_details", catalog = "sirh_hr")
 public class ResidentPermitDetailsJpaEntity {
 
     @Id

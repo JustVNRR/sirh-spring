@@ -11,7 +11,7 @@ CREATE TABLE onboarding_quizzes (
     created_by VARCHAR(100) NULL,
     updated_at_utc DATETIME(6) NOT NULL,
     updated_by VARCHAR(100) NULL,
-    version BIGINT NOT NULL DEFAULT 0,
+    row_version BIGINT NOT NULL DEFAULT 0,
     CONSTRAINT pk_onboarding_quizzes PRIMARY KEY (id),
     INDEX idx_oq_company_pub (company_id, published)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -53,7 +53,7 @@ CREATE TABLE onboarding_quiz_attempts (
     created_by VARCHAR(100) NULL,
     updated_at_utc DATETIME(6) NOT NULL,
     updated_by VARCHAR(100) NULL,
-    version BIGINT NOT NULL DEFAULT 0,
+    row_version BIGINT NOT NULL DEFAULT 0,
     CONSTRAINT pk_onboarding_quiz_attempts PRIMARY KEY (id),
     CONSTRAINT fk_oqa_quiz FOREIGN KEY (quiz_id) REFERENCES onboarding_quizzes(id) ON DELETE CASCADE,
     INDEX idx_oqa_quiz_emp (quiz_id, employee_id),

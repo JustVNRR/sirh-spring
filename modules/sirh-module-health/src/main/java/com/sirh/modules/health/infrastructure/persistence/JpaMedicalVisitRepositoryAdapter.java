@@ -45,8 +45,7 @@ public class JpaMedicalVisitRepositoryAdapter implements MedicalVisitRepository 
 
     @Override
     public MedicalVisit save(MedicalVisit visit) {
-        MedicalVisitJpaEntity entity =
-                springRepo.findById(visit.getId()).orElseGet(MedicalVisitJpaEntity::new);
+        MedicalVisitJpaEntity entity = springRepo.findById(visit.getId()).orElseGet(MedicalVisitJpaEntity::new);
         entity.setId(visit.getId());
         entity.setEmployeeId(visit.getEmployeeId());
         entity.setVisitType(visit.getVisitType());

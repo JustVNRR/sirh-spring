@@ -68,8 +68,8 @@ public class IdentityDataSeeder implements ApplicationRunner {
     private void seedPermissions() {
         for (PermissionCode.Definition def : PermissionCode.allDefinitions()) {
             if (!permissionRepository.existsByCode(def.code())) {
-                permissionRepository.save(new PermissionJpaEntity(
-                        UuidV7Generator.nextId(), def.code(), def.module(), def.description()));
+                permissionRepository.save(
+                        new PermissionJpaEntity(UuidV7Generator.nextId(), def.code(), def.module(), def.description()));
             }
         }
     }
@@ -92,15 +92,9 @@ public class IdentityDataSeeder implements ApplicationRunner {
                 encodedDemoPassword,
                 Set.of(RoleCode.HR, RoleCode.ADMIN));
         seedUserIfMissing(
-                DEMO_MANAGER_EMPLOYEE_ID,
-                "manager.rh@nova-conseil.fr",
-                encodedDemoPassword,
-                Set.of(RoleCode.MANAGER));
+                DEMO_MANAGER_EMPLOYEE_ID, "manager.rh@nova-conseil.fr", encodedDemoPassword, Set.of(RoleCode.MANAGER));
         seedUserIfMissing(
-                DEMO_EMPLOYEE_ID,
-                "employe.rh@nova-conseil.fr",
-                encodedDemoPassword,
-                Set.of(RoleCode.EMPLOYEE));
+                DEMO_EMPLOYEE_ID, "employe.rh@nova-conseil.fr", encodedDemoPassword, Set.of(RoleCode.EMPLOYEE));
         LOGGER.info("Dev identity demo accounts verified (Nova Conseil)");
     }
 
@@ -143,9 +137,7 @@ public class IdentityDataSeeder implements ApplicationRunner {
                 PermissionCode.JOBSHEETS_READ_TEAM));
 
         Set<String> cse = new HashSet<>(baseEmployee);
-        cse.addAll(Set.of(
-                PermissionCode.COMMON_DOCS_WRITE_CSE,
-                PermissionCode.STAFF_REPS_WRITE));
+        cse.addAll(Set.of(PermissionCode.COMMON_DOCS_WRITE_CSE, PermissionCode.STAFF_REPS_WRITE));
 
         Set<String> hr = new HashSet<>(allPermissions);
         hr.remove(PermissionCode.EMPLOYEES_MANAGE_PRIVILEGED);

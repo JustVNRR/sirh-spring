@@ -43,7 +43,7 @@ public class OnboardingQuizEndpoint {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
         return service.list(
-                currentUserProvider.getRequiredCurrentUser(),
+                currentUserProvider.requireCurrentUser(),
                 companyId,
                 published,
                 search,
@@ -53,7 +53,7 @@ public class OnboardingQuizEndpoint {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('quizzes:read', 'quizzes:write')")
     public QuizDetailResponse getById(@PathVariable UUID id) {
-        return service.getById(currentUserProvider.getRequiredCurrentUser(), id);
+        return service.getById(currentUserProvider.requireCurrentUser(), id);
     }
 
     @PostMapping
@@ -85,14 +85,14 @@ public class OnboardingQuizEndpoint {
     @PreAuthorize("hasAuthority('quizzes:take')")
     public ResponseEntity<AttemptStartResponse> startAttempt(@PathVariable UUID id) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(service.startAttempt(currentUserProvider.getRequiredCurrentUser(), id));
+                .body(service.startAttempt(currentUserProvider.requireCurrentUser(), id));
     }
 
     @PostMapping("/attempts/{attemptId}/submit")
     @PreAuthorize("hasAuthority('quizzes:take')")
     public AttemptCorrectionResponse submitAttempt(
             @PathVariable UUID attemptId, @Valid @RequestBody SubmitAttemptRequest request) {
-        return service.submitAttempt(currentUserProvider.getRequiredCurrentUser(), attemptId, request);
+        return service.submitAttempt(currentUserProvider.requireCurrentUser(), attemptId, request);
     }
 
     @GetMapping("/{id}/attempts")
@@ -101,7 +101,6 @@ public class OnboardingQuizEndpoint {
             @PathVariable UUID id,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
-        return service.listAttempts(
-                currentUserProvider.getRequiredCurrentUser(), id, PagedRequest.of(page, pageSize));
+        return service.listAttempts(currentUserProvider.requireCurrentUser(), id, PagedRequest.of(page, pageSize));
     }
 }

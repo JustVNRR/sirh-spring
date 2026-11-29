@@ -31,13 +31,15 @@ class OrganizationServicesTest {
         when(repo.save(any(Company.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CompanyService svc = new CompanyService(repo);
-        var created = svc.create(new CreateCompanyRequest("Acme Labs", "732 829 320 00074", null, null, null, "Lyon", null));
+        var created =
+                svc.create(new CreateCompanyRequest("Acme Labs", "732 829 320 00074", null, null, null, "Lyon", null));
 
         assertThat(created.siret()).isEqualTo("73282932000074");
         assertThat(created.collectiveAgreement()).isEqualTo("Syntec");
         assertThat(created.slug()).isEqualTo("acme-labs");
 
-        assertThatThrownBy(() -> svc.create(new CreateCompanyRequest("Bad Siret", "11111111111111", null, null, null, null, null)))
+        assertThatThrownBy(() -> svc.create(
+                        new CreateCompanyRequest("Bad Siret", "11111111111111", null, null, null, null, null)))
                 .isInstanceOf(DomainException.class)
                 .extracting(e -> ((DomainException) e).getError().type())
                 .isEqualTo(ErrorType.VALIDATION);
@@ -49,7 +51,8 @@ class OrganizationServicesTest {
         CompanyRepository compRepo = mock(CompanyRepository.class);
         UUID locId = UUID.randomUUID();
         when(locRepo.findById(locId))
-                .thenReturn(Optional.of(Location.create(locId, UUID.randomUUID(), "Lyon", "lyon", null, null, "Lyon", "France", "#112233", true)));
+                .thenReturn(Optional.of(Location.create(
+                        locId, UUID.randomUUID(), "Lyon", "lyon", null, null, "Lyon", "France", "#112233", true)));
 
         LocationService svc = new LocationService(locRepo, compRepo, List.of(id -> id.equals(locId)));
 

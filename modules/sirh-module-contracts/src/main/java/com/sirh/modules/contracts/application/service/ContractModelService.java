@@ -48,7 +48,8 @@ public class ContractModelService {
     @Transactional(readOnly = true)
     public PagedResult<ContractModelResponse> list(
             UUID companyId, UUID contractTypeId, Boolean active, String search, PagedRequest pagedRequest) {
-        String searchLower = (search == null || search.isBlank()) ? null : search.trim().toLowerCase(Locale.ROOT);
+        String searchLower =
+                (search == null || search.isBlank()) ? null : search.trim().toLowerCase(Locale.ROOT);
         List<ContractModelResponse> filtered = modelRepository.findAll().stream()
                 .filter(m -> companyId == null || companyId.equals(m.getCompanyId()))
                 .filter(m -> contractTypeId == null || contractTypeId.equals(m.getContractTypeId()))
@@ -64,14 +65,14 @@ public class ContractModelService {
         int total = filtered.size();
         int fromIndex = Math.min(pagedRequest.zeroBasedPage() * pagedRequest.pageSize(), total);
         int toIndex = Math.min(fromIndex + pagedRequest.pageSize(), total);
-        return PagedResult.of(filtered.subList(fromIndex, toIndex), pagedRequest.page(), pagedRequest.pageSize(), total);
+        return PagedResult.of(
+                filtered.subList(fromIndex, toIndex), pagedRequest.page(), pagedRequest.pageSize(), total);
     }
 
     @Transactional(readOnly = true)
     public ContractModelResponse getById(UUID id) {
-        ContractModel model = modelRepository
-                .findById(id)
-                .orElseThrow(() -> new DomainException(ContractsErrors.modelNotFound(id)));
+        ContractModel model =
+                modelRepository.findById(id).orElseThrow(() -> new DomainException(ContractsErrors.modelNotFound(id)));
         return toResponse(model);
     }
 
@@ -95,9 +96,8 @@ public class ContractModelService {
 
     @Transactional
     public ContractModelResponse update(UUID id, UpdateContractModelRequest request) {
-        ContractModel model = modelRepository
-                .findById(id)
-                .orElseThrow(() -> new DomainException(ContractsErrors.modelNotFound(id)));
+        ContractModel model =
+                modelRepository.findById(id).orElseThrow(() -> new DomainException(ContractsErrors.modelNotFound(id)));
 
         if (!model.getRowVersion().equals(request.rowVersion())) {
             throw new DomainException(ContractsErrors.concurrencyConflict("contract model"));
@@ -127,14 +127,14 @@ public class ContractModelService {
 
     @Transactional(readOnly = true)
     public DownloadedPdf preview(UUID id, PreviewContractModelRequest request) {
-        ContractModel model = modelRepository
-                .findById(id)
-                .orElseThrow(() -> new DomainException(ContractsErrors.modelNotFound(id)));
+        ContractModel model =
+                modelRepository.findById(id).orElseThrow(() -> new DomainException(ContractsErrors.modelNotFound(id)));
 
         OrganizationLookup.CompanySummary company =
                 organizationLookup.findCompanyById(model.getCompanyId()).orElse(null);
-        OrganizationLookup.ContractTypeSummary contractType =
-                organizationLookup.findContractTypeById(model.getContractTypeId()).orElse(null);
+        OrganizationLookup.ContractTypeSummary contractType = organizationLookup
+                .findContractTypeById(model.getContractTypeId())
+                .orElse(null);
 
         Map<String, Object> variables;
         String headerName = company != null ? company.name() : "SIRH";
@@ -146,9 +146,8 @@ public class ContractModelService {
             HumanResourcesLookup.EmployeeContractProfile employee = humanResourcesLookup
                     .findEmployeeContractProfile(position.employeeId())
                     .orElseThrow(() -> new DomainException(ContractsErrors.employeeNotFound(position.employeeId())));
-            OrganizationLookup.CompanySummary posCompany = organizationLookup
-                    .findCompanyById(position.companyId())
-                    .orElse(company);
+            OrganizationLookup.CompanySummary posCompany =
+                    organizationLookup.findCompanyById(position.companyId()).orElse(company);
             OrganizationLookup.LocationSummary location =
                     organizationLookup.findLocationById(position.locationId()).orElse(null);
             OrganizationLookup.ContractTypeSummary posType = organizationLookup

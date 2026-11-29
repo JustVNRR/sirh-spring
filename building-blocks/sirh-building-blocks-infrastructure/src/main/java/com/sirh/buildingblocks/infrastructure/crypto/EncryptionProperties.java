@@ -9,5 +9,5 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "sirh.encryption")
 public record EncryptionProperties(
         @NotBlank(message = "sirh.encryption.master-key must be configured")
-        @Size(min = 32, message = "sirh.encryption.master-key must be at least 32 characters")
-        String masterKey) {}
+                @Size(min = 32, message = "sirh.encryption.master-key must be at least 32 characters")
+                String masterKey) {}

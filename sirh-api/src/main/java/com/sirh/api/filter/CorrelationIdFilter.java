@@ -25,14 +25,13 @@ public class CorrelationIdFilter extends OncePerRequestFilter {
     private static final Pattern SAFE_CORRELATION_ID = Pattern.compile("^[a-zA-Z0-9._-]{1,64}$");
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         String incoming = request.getHeader(HEADER_NAME);
-        String correlationId =
-                (incoming != null && SAFE_CORRELATION_ID.matcher(incoming.trim()).matches())
-                        ? incoming.trim()
-                        : UUID.randomUUID().toString();
+        String correlationId = (incoming != null
+                        && SAFE_CORRELATION_ID.matcher(incoming.trim()).matches())
+                ? incoming.trim()
+                : UUID.randomUUID().toString();
 
         MDC.put(MDC_KEY, correlationId);
         response.setHeader(HEADER_NAME, correlationId);

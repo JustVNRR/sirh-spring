@@ -116,7 +116,9 @@ public class LocationService {
     }
 
     private static void validateColorCode(String colorCode) {
-        if (colorCode != null && !colorCode.isBlank() && !Location.HEX_COLOR_PATTERN.matcher(colorCode.trim()).matches()) {
+        if (colorCode != null
+                && !colorCode.isBlank()
+                && !Location.HEX_COLOR_PATTERN.matcher(colorCode.trim()).matches()) {
             throw new DomainException(OrganizationErrors.invalidColorCode());
         }
     }

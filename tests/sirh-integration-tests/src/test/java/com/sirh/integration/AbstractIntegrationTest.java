@@ -1,13 +1,13 @@
 package com.sirh.integration;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sirh.api.SirhApplication;
 import com.sirh.api.filter.AuthRateLimitFilter;
 import com.sirh.buildingblocks.application.EmailMessage;
 import com.sirh.buildingblocks.application.EmailService;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,18 +18,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.containers.MariaDBContainer;
 
 @SpringBootTest(
@@ -58,12 +58,7 @@ public abstract class AbstractIntegrationTest {
 
     private static void createIsolatedSchemas() {
         List<String> schemas = List.of(
-                "sirh_identity",
-                "sirh_organization",
-                "sirh_hr",
-                "sirh_contracts",
-                "sirh_health",
-                "sirh_internal_life");
+                "sirh_identity", "sirh_organization", "sirh_hr", "sirh_contracts", "sirh_health", "sirh_internal_life");
         try (Connection conn = DriverManager.getConnection(
                         MARIADB.getJdbcUrl(), MARIADB.getUsername(), MARIADB.getPassword());
                 Statement stmt = conn.createStatement()) {
@@ -84,7 +79,9 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.datasource.password", MARIADB::getPassword);
         registry.add("sirh.jwt.signing-key", () -> "integration-test-jwt-signing-key-at-least-32-chars!!");
         registry.add("sirh.encryption.master-key", () -> "integration-test-distinct-aes256-master-key-32-chars!");
-        registry.add("sirh.storage.local-root-path", () -> TEST_STORAGE_DIR.toAbsolutePath().toString());
+        registry.add(
+                "sirh.storage.local-root-path",
+                () -> TEST_STORAGE_DIR.toAbsolutePath().toString());
         registry.add("sirh.identity.seed-demo-data", () -> "true");
         registry.add("sirh.organization.seed-demo-data", () -> "true");
         registry.add("sirh.hr.seed-demo-data", () -> "true");
@@ -116,7 +113,8 @@ public abstract class AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(Map.of("email", email, "password", password))))
                 .andExpect(status().isOk())
                 .andReturn();
-        return objectMapper.readTree(result.getResponse().getContentAsString())
+        return objectMapper
+                .readTree(result.getResponse().getContentAsString())
                 .get("accessToken")
                 .asText();
     }

@@ -39,8 +39,7 @@ public class HealthController {
         components.put("database", dbHealthy ? "UP" : "DOWN");
         components.put("storage", storageHealthy ? "UP" : "DOWN");
 
-        HealthResponse payload = new HealthResponse(
-                allHealthy ? "UP" : "DOWN", Instant.now(), components);
+        HealthResponse payload = new HealthResponse(allHealthy ? "UP" : "DOWN", Instant.now(), components);
 
         return ResponseEntity.status(allHealthy ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE)
                 .body(payload);

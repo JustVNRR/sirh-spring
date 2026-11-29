@@ -47,8 +47,7 @@ public class ContractTypeEndpoint {
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('contract-types:write')")
-    public ContractTypeResponse updateType(
-            @PathVariable UUID id, @Valid @RequestBody UpdateContractTypeRequest body) {
+    public ContractTypeResponse updateType(@PathVariable UUID id, @Valid @RequestBody UpdateContractTypeRequest body) {
         return service.update(id, body);
     }
 

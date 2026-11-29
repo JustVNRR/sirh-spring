@@ -17,7 +17,7 @@ CREATE TABLE common_documents (
     created_by VARCHAR(100) NULL,
     updated_at_utc DATETIME(6) NOT NULL,
     updated_by VARCHAR(100) NULL,
-    version BIGINT NOT NULL DEFAULT 0,
+    row_version BIGINT NOT NULL DEFAULT 0,
     CONSTRAINT pk_common_documents PRIMARY KEY (id),
     INDEX idx_cd_company_cat_arch (company_id, category, archived),
     INDEX idx_cd_welcome_ct (is_welcome_kit, contract_type_id)
@@ -40,7 +40,7 @@ CREATE TABLE staff_representatives (
     created_by VARCHAR(100) NULL,
     updated_at_utc DATETIME(6) NOT NULL,
     updated_by VARCHAR(100) NULL,
-    version BIGINT NOT NULL DEFAULT 0,
+    row_version BIGINT NOT NULL DEFAULT 0,
     CONSTRAINT pk_staff_representatives PRIMARY KEY (id),
     CONSTRAINT uq_staff_rep_company_email UNIQUE (company_id, email),
     INDEX idx_sr_company_role (company_id, role)
@@ -65,7 +65,7 @@ CREATE TABLE rse_ideas (
     created_by VARCHAR(100) NULL,
     updated_at_utc DATETIME(6) NOT NULL,
     updated_by VARCHAR(100) NULL,
-    version BIGINT NOT NULL DEFAULT 0,
+    row_version BIGINT NOT NULL DEFAULT 0,
     CONSTRAINT pk_rse_ideas PRIMARY KEY (id),
     INDEX idx_rse_author_status (author_employee_id, status),
     INDEX idx_rse_location_status (location_id, status)

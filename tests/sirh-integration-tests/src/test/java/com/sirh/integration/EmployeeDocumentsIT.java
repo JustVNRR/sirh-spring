@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -21,8 +20,8 @@ import org.springframework.test.web.servlet.MvcResult;
 class EmployeeDocumentsIT extends AbstractIntegrationTest {
 
     private static final String DEMO_EMPLOYEE_ID = "01900000-0000-7000-8000-000000000003";
-    private static final byte[] VALID_PDF_BYTES = "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"
-            .getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] VALID_PDF_BYTES =
+            "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n".getBytes(StandardCharsets.US_ASCII);
 
     @Test
     void magicBytesSensitiveAbacRqthAndEncryptedResidentPermitLifecycle() throws Exception {
@@ -54,7 +53,10 @@ class EmployeeDocumentsIT extends AbstractIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.sensitive").value(true))
                 .andReturn();
-        String discId = objectMapper.readTree(discRes.getResponse().getContentAsString()).get("id").asText();
+        String discId = objectMapper
+                .readTree(discRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
         mockMvc.perform(get("/api/v1/employee-documents/" + discId).header("Authorization", "Bearer " + employeeJwt))
                 .andExpect(status().isForbidden());
@@ -84,7 +86,10 @@ class EmployeeDocumentsIT extends AbstractIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.rqthDetails.expiryDate").value("2028-06-30"))
                 .andReturn();
-        String rqthId = objectMapper.readTree(rqthRes.getResponse().getContentAsString()).get("id").asText();
+        String rqthId = objectMapper
+                .readTree(rqthRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
         mockMvc.perform(get("/api/v1/employee-documents/" + rqthId).header("Authorization", "Bearer " + employeeJwt))
                 .andExpect(status().isOk());
@@ -105,7 +110,10 @@ class EmployeeDocumentsIT extends AbstractIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.residentPermitDetails.permitNumber").value(plainPermit))
                 .andReturn();
-        String permitId = objectMapper.readTree(permitRes.getResponse().getContentAsString()).get("id").asText();
+        String permitId = objectMapper
+                .readTree(permitRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
         String rawPermitInDb = querySingleColumn(
                 "SELECT permit_number FROM sirh_hr.resident_permit_details WHERE employee_document_id = ?", permitId);

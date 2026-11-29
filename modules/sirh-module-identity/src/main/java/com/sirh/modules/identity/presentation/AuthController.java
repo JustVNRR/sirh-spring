@@ -26,7 +26,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/auth")
-@Tag(name = "Authentication", description = "JWT authentication, refresh token rotation, sessions, and password recovery")
+@Tag(
+        name = "Authentication",
+        description = "JWT authentication, refresh token rotation, sessions, and password recovery")
 public class AuthController {
 
     private final AuthService authService;
@@ -44,7 +46,8 @@ public class AuthController {
     @Operation(summary = "Authenticate with email and password to obtain JWT access token and opaque refresh token")
     public ResponseEntity<AuthTokenResponse> login(
             @Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
-        AuthTokenResponse response = authService.login(request, resolveClientIp(httpRequest), httpRequest.getHeader("User-Agent"));
+        AuthTokenResponse response =
+                authService.login(request, resolveClientIp(httpRequest), httpRequest.getHeader("User-Agent"));
         return ResponseEntity.ok(response);
     }
 
@@ -52,7 +55,8 @@ public class AuthController {
     @Operation(summary = "Rotate refresh token and detect token reuse across the session family")
     public ResponseEntity<AuthTokenResponse> refresh(
             @Valid @RequestBody RefreshRequest request, HttpServletRequest httpRequest) {
-        AuthTokenResponse response = authService.refresh(request, resolveClientIp(httpRequest), httpRequest.getHeader("User-Agent"));
+        AuthTokenResponse response =
+                authService.refresh(request, resolveClientIp(httpRequest), httpRequest.getHeader("User-Agent"));
         return ResponseEntity.ok(response);
     }
 
@@ -74,7 +78,9 @@ public class AuthController {
 
     @GetMapping("/me")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Get current authenticated profile, roles, computed permissions, active position, and unread notifications")
+    @Operation(
+            summary =
+                    "Get current authenticated profile, roles, computed permissions, active position, and unread notifications")
     public ResponseEntity<MeResponse> me() {
         return ResponseEntity.ok(authService.getMe(currentUserProvider.requireCurrentUser()));
     }

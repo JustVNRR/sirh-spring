@@ -56,8 +56,7 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .csrf(AbstractHttpConfigurer::disable)
+        http.csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -72,31 +71,24 @@ public class SecurityConfig {
                                     "/api/v1/auth/password/reset")
                             .permitAll();
                     if (swaggerPublic) {
-                        auth.requestMatchers(
-                                        "/v3/api-docs/**",
-                                        "/swagger-ui/**",
-                                        "/swagger-ui.html",
-                                        "/scalar/**")
+                        auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html", "/scalar/**")
                                 .permitAll();
                     }
                     // Global Default-Deny (ADR-03)
                     auth.anyRequest().authenticated();
                 })
-                .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((request, response, authException) ->
-                                writeProblem(
-                                        request,
-                                        response,
-                                        HttpStatus.UNAUTHORIZED,
-                                        "auth.unauthenticated",
-                                        "Authentication is required to access this resource."))
-                        .accessDeniedHandler((request, response, accessDeniedException) ->
-                                writeProblem(
-                                        request,
-                                        response,
-                                        HttpStatus.FORBIDDEN,
-                                        "auth.forbidden",
-                                        "You do not have permission to perform this action.")))
+                .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> writeProblem(
+                                request,
+                                response,
+                                HttpStatus.UNAUTHORIZED,
+                                "auth.unauthenticated",
+                                "Authentication is required to access this resource."))
+                        .accessDeniedHandler((request, response, accessDeniedException) -> writeProblem(
+                                request,
+                                response,
+                                HttpStatus.FORBIDDEN,
+                                "auth.forbidden",
+                                "You do not have permission to perform this action.")))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

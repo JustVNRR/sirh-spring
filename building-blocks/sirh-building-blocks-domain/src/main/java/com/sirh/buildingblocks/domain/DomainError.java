@@ -4,8 +4,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 
-public record DomainError(
-        String code, String message, ErrorType type, Map<String, Object> details) {
+public record DomainError(String code, String message, ErrorType type, Map<String, Object> details) {
 
     public DomainError {
         Objects.requireNonNull(code, "Error code must not be null");

@@ -28,18 +28,24 @@ class OnboardingQuizzesIT extends AbstractIntegrationTest {
 
         // 1. HR creates an invalid draft quiz (SINGLE_CHOICE with 2 correct answers)
         Map<String, Object> invalidDraft = Map.of(
-                "companyId", DEMO_COMPANY_ID,
-                "title", "QCM Intégration Sécurité",
-                "description", "Parcours nouvel arrivant",
-                "passingScorePercent", 80,
-                "questions", List.of(Map.of(
+                "companyId",
+                DEMO_COMPANY_ID,
+                "title",
+                "QCM Intégration Sécurité",
+                "description",
+                "Parcours nouvel arrivant",
+                "passingScorePercent",
+                80,
+                "questions",
+                List.of(Map.of(
                         "questionType", "SINGLE_CHOICE",
                         "prompt", "Numéro d'urgence ?",
                         "explanation", "Le 112 est valable dans toute l'UE.",
                         "displayOrder", 1,
-                        "choices", List.of(
-                                Map.of("label", "112", "isCorrect", true, "displayOrder", 1),
-                                Map.of("label", "999", "isCorrect", true, "displayOrder", 2)))));
+                        "choices",
+                                List.of(
+                                        Map.of("label", "112", "isCorrect", true, "displayOrder", 1),
+                                        Map.of("label", "999", "isCorrect", true, "displayOrder", 2)))));
 
         MvcResult createRes = mockMvc.perform(post("/api/v1/onboarding-quizzes")
                         .header("Authorization", "Bearer " + adminJwt)
@@ -61,29 +67,49 @@ class OnboardingQuizzesIT extends AbstractIntegrationTest {
 
         // 3. HR updates quiz with valid SINGLE_CHOICE + MULTIPLE_CHOICE questions
         Map<String, Object> validUpdate = Map.of(
-                "companyId", DEMO_COMPANY_ID,
-                "title", "QCM Intégration Sécurité",
-                "description", "Parcours nouvel arrivant validé",
-                "passingScorePercent", 80,
-                "rowVersion", rowVersion,
-                "questions", List.of(
+                "companyId",
+                DEMO_COMPANY_ID,
+                "title",
+                "QCM Intégration Sécurité",
+                "description",
+                "Parcours nouvel arrivant validé",
+                "passingScorePercent",
+                80,
+                "rowVersion",
+                rowVersion,
+                "questions",
+                List.of(
                         Map.of(
                                 "questionType", "SINGLE_CHOICE",
                                 "prompt", "Numéro d'urgence européen ?",
                                 "explanation", "Le 112 est valable dans toute l'UE.",
                                 "displayOrder", 1,
-                                "choices", List.of(
-                                        Map.of("label", "112", "isCorrect", true, "displayOrder", 1),
-                                        Map.of("label", "999", "isCorrect", false, "displayOrder", 2))),
+                                "choices",
+                                        List.of(
+                                                Map.of("label", "112", "isCorrect", true, "displayOrder", 1),
+                                                Map.of("label", "999", "isCorrect", false, "displayOrder", 2))),
                         Map.of(
                                 "questionType", "MULTIPLE_CHOICE",
                                 "prompt", "Bonnes pratiques sécurité ?",
                                 "explanation", "Activer le MFA et verrouiller son poste.",
                                 "displayOrder", 2,
-                                "choices", List.of(
-                                        Map.of("label", "Activer MFA", "isCorrect", true, "displayOrder", 1),
-                                        Map.of("label", "Verrouiller sa session", "isCorrect", true, "displayOrder", 2),
-                                        Map.of("label", "Partager son mot de passe", "isCorrect", false, "displayOrder", 3)))));
+                                "choices",
+                                        List.of(
+                                                Map.of("label", "Activer MFA", "isCorrect", true, "displayOrder", 1),
+                                                Map.of(
+                                                        "label",
+                                                        "Verrouiller sa session",
+                                                        "isCorrect",
+                                                        true,
+                                                        "displayOrder",
+                                                        2),
+                                                Map.of(
+                                                        "label",
+                                                        "Partager son mot de passe",
+                                                        "isCorrect",
+                                                        false,
+                                                        "displayOrder",
+                                                        3)))));
 
         MvcResult updatedRes = mockMvc.perform(put("/api/v1/onboarding-quizzes/" + quizId)
                         .header("Authorization", "Bearer " + adminJwt)
@@ -125,13 +151,17 @@ class OnboardingQuizzesIT extends AbstractIntegrationTest {
         String attemptId = started.get("attemptId").asText();
 
         String q1Id = updated.get("questions").get(0).get("id").asText();
-        String q1Ok = updated.get("questions").get(0).get("choices").get(0).get("id").asText();
+        String q1Ok =
+                updated.get("questions").get(0).get("choices").get(0).get("id").asText();
         String q2Id = updated.get("questions").get(1).get("id").asText();
-        String q2Ok1 = updated.get("questions").get(1).get("choices").get(0).get("id").asText();
-        String q2Ok2 = updated.get("questions").get(1).get("choices").get(1).get("id").asText();
+        String q2Ok1 =
+                updated.get("questions").get(1).get("choices").get(0).get("id").asText();
+        String q2Ok2 =
+                updated.get("questions").get(1).get("choices").get(1).get("id").asText();
 
         Map<String, Object> submitPayload = Map.of(
-                "answers", List.of(
+                "answers",
+                List.of(
                         Map.of("questionId", q1Id, "selectedChoiceIds", List.of(q1Ok)),
                         Map.of("questionId", q2Id, "selectedChoiceIds", List.of(q2Ok1, q2Ok2))));
 
@@ -174,8 +204,7 @@ class OnboardingQuizzesIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.items.length()").value(1));
 
         // 11. HR deletes quiz (cascades questions/choices/attempts) -> 204
-        mockMvc.perform(delete("/api/v1/onboarding-quizzes/" + quizId)
-                        .header("Authorization", "Bearer " + adminJwt))
+        mockMvc.perform(delete("/api/v1/onboarding-quizzes/" + quizId).header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isNoContent());
     }
 }

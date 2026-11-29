@@ -8,11 +8,7 @@ import java.util.UUID;
 public interface IdentityUserProvisioningService {
 
     ProvisionedUser createUserAccount(
-            UUID employeeId,
-            String email,
-            String rawPassword,
-            Set<String> roleCodes,
-            Set<String> actorRoles);
+            UUID employeeId, String email, String rawPassword, Set<String> roleCodes, Set<String> actorRoles);
 
     void updateUserRoles(UUID userId, Set<String> roleCodes, Set<String> actorRoles);
 

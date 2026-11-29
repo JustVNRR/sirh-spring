@@ -21,7 +21,9 @@ public class JpaRoleRepositoryAdapter implements RoleRepository {
 
     @Override
     public List<Role> findAllOrderByPriorityAsc() {
-        return jpaRepository.findAllByOrderByPriorityAsc().stream().map(this::toDomain).toList();
+        return jpaRepository.findAllByOrderByPriorityAsc().stream()
+                .map(this::toDomain)
+                .toList();
     }
 
     @Override
@@ -56,7 +58,6 @@ public class JpaRoleRepositoryAdapter implements RoleRepository {
 
     private Role toDomain(RoleJpaEntity entity) {
         RoleCode code = RoleCode.fromCode(entity.getCode()).orElse(RoleCode.UNKNOWN);
-        return new Role(
-                entity.getId(), code, entity.getLabel(), entity.getPriority(), entity.getPermissionCodes());
+        return new Role(entity.getId(), code, entity.getLabel(), entity.getPriority(), entity.getPermissionCodes());
     }
 }

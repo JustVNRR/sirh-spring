@@ -16,8 +16,7 @@ public final class QuizDtos {
 
     private QuizDtos() {}
 
-    public record QuizChoiceInput(
-            @NotBlank @Size(max = 500) String label, boolean isCorrect, int displayOrder) {}
+    public record QuizChoiceInput(@NotBlank @Size(max = 500) String label, boolean isCorrect, int displayOrder) {}
 
     public record QuizQuestionInput(
             @NotNull QuizQuestionType questionType,
@@ -57,10 +56,7 @@ public final class QuizDtos {
             long rowVersion) {}
 
     public record QuizChoiceResponse(
-            UUID id,
-            String label,
-            @JsonInclude(JsonInclude.Include.NON_NULL) Boolean isCorrect,
-            int displayOrder) {}
+            UUID id, String label, @JsonInclude(JsonInclude.Include.NON_NULL) Boolean isCorrect, int displayOrder) {}
 
     public record QuizQuestionResponse(
             UUID id,
@@ -87,11 +83,7 @@ public final class QuizDtos {
     public record AttemptChoiceDto(UUID id, String label, int displayOrder) {}
 
     public record AttemptQuestionDto(
-            UUID id,
-            QuizQuestionType questionType,
-            String prompt,
-            int displayOrder,
-            List<AttemptChoiceDto> choices) {}
+            UUID id, QuizQuestionType questionType, String prompt, int displayOrder, List<AttemptChoiceDto> choices) {}
 
     public record AttemptStartResponse(
             UUID attemptId,

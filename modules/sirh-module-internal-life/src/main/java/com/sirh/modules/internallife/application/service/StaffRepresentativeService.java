@@ -122,12 +122,12 @@ public class StaffRepresentativeService {
                 .orElseThrow(() -> new DomainException(InternalLifeErrors.staffRepresentativeNotFound()));
     }
 
-    private void validateReferencesAndDates(
-            UUID companyId, UUID employeeId, LocalDate startDate, LocalDate endDate) {
+    private void validateReferencesAndDates(UUID companyId, UUID employeeId, LocalDate startDate, LocalDate endDate) {
         if (organizationLookup.findCompanyById(companyId).isEmpty()) {
             throw new DomainException(InternalLifeErrors.companyNotFound());
         }
-        if (employeeId != null && humanResourcesLookup.findEmployeeById(employeeId).isEmpty()) {
+        if (employeeId != null
+                && humanResourcesLookup.findEmployeeById(employeeId).isEmpty()) {
             throw new DomainException(InternalLifeErrors.employeeNotFound());
         }
         if (startDate != null && endDate != null && endDate.isBefore(startDate)) {

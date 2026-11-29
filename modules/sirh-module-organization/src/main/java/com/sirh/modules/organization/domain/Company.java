@@ -39,10 +39,9 @@ public final class Company extends AuditableEntity {
         this.name = name;
         this.slug = slug;
         this.siret = siret;
-        this.collectiveAgreement =
-                (collectiveAgreement == null || collectiveAgreement.isBlank())
-                        ? DEFAULT_COLLECTIVE_AGREEMENT
-                        : collectiveAgreement.trim();
+        this.collectiveAgreement = (collectiveAgreement == null || collectiveAgreement.isBlank())
+                ? DEFAULT_COLLECTIVE_AGREEMENT
+                : collectiveAgreement.trim();
         this.address = address;
         this.postalCode = postalCode;
         this.city = city;
@@ -90,10 +89,9 @@ public final class Company extends AuditableEntity {
         this.name = name.trim();
         this.slug = slug;
         this.siret = normalizedSiret;
-        this.collectiveAgreement =
-                (collectiveAgreement == null || collectiveAgreement.isBlank())
-                        ? DEFAULT_COLLECTIVE_AGREEMENT
-                        : collectiveAgreement.trim();
+        this.collectiveAgreement = (collectiveAgreement == null || collectiveAgreement.isBlank())
+                ? DEFAULT_COLLECTIVE_AGREEMENT
+                : collectiveAgreement.trim();
         this.address = address;
         this.postalCode = postalCode;
         this.city = city;

@@ -19,8 +19,7 @@ public class SmtpEmailService implements EmailService {
     private final String fromAddress;
 
     public SmtpEmailService(
-            JavaMailSender mailSender,
-            @Value("${sirh.mail.from:no-reply@sirh.local}") String fromAddress) {
+            JavaMailSender mailSender, @Value("${sirh.mail.from:no-reply@sirh.local}") String fromAddress) {
         this.mailSender = mailSender;
         this.fromAddress = fromAddress;
     }

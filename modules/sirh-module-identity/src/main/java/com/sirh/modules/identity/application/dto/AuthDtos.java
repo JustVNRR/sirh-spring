@@ -14,8 +14,7 @@ public final class AuthDtos {
     private AuthDtos() {}
 
     public record LoginRequest(
-            @NotBlank @Email @Size(max = 254) String email,
-            @NotBlank @Size(max = 128) String password) {}
+            @NotBlank @Email @Size(max = 254) String email, @NotBlank @Size(max = 128) String password) {}
 
     public record AuthTokenResponse(
             String accessToken,

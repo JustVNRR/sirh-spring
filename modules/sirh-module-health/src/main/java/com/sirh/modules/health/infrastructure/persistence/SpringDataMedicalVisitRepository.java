@@ -12,7 +12,8 @@ public interface SpringDataMedicalVisitRepository extends JpaRepository<MedicalV
 
     List<MedicalVisitJpaEntity> findByEmployeeId(UUID employeeId);
 
-    @Query("""
+    @Query(
+            """
             SELECT v FROM MedicalVisitJpaEntity v
             WHERE v.carriedOut = false
               AND v.reminderSentAtUtc IS NULL

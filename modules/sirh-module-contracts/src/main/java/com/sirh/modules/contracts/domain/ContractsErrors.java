@@ -58,7 +58,8 @@ public final class ContractsErrors {
     }
 
     public static DomainError invalidTemplateSyntax(String detail) {
-        return DomainError.validation("CONTRACTS_INVALID_TEMPLATE_SYNTAX", "Invalid contract template syntax: " + detail);
+        return DomainError.validation(
+                "CONTRACTS_INVALID_TEMPLATE_SYNTAX", "Invalid contract template syntax: " + detail);
     }
 
     public static DomainError validationError(String message) {
@@ -66,7 +67,8 @@ public final class ContractsErrors {
     }
 
     public static DomainError accessDenied() {
-        return DomainError.forbidden("CONTRACTS_ACCESS_DENIED", "You are not authorized to access this contract resource.");
+        return DomainError.forbidden(
+                "CONTRACTS_ACCESS_DENIED", "You are not authorized to access this contract resource.");
     }
 
     public static DomainError concurrencyConflict(String resource) {

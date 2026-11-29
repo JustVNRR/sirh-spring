@@ -100,15 +100,15 @@ class EmployeeDocumentServiceTest {
                         null,
                         null)));
 
-        EmployeeDocumentService service =
-                new EmployeeDocumentService(docRepo, empRepo, posRepo, storage, validator);
+        EmployeeDocumentService service = new EmployeeDocumentService(docRepo, empRepo, posRepo, storage, validator);
 
         // Self sees RIB + Diploma, NOT Disciplinary
         CurrentUser self = new CurrentUser(
                 UUID.randomUUID(), empId, "e@nova.fr", Set.of("EMPLOYEE"), Set.of("employee-docs:read:self"));
         PagedResult<EmployeeDocumentResponse> selfList =
                 service.list(empId, null, null, null, PagedRequest.of(1, 20), self);
-        assertThat(selfList.items()).extracting(EmployeeDocumentResponse::documentType)
+        assertThat(selfList.items())
+                .extracting(EmployeeDocumentResponse::documentType)
                 .containsExactlyInAnyOrder("RIB", "DIPLOMA");
 
         assertThatThrownBy(() -> service.getById(disciplinary.getId(), self))
@@ -121,7 +121,8 @@ class EmployeeDocumentServiceTest {
                 UUID.randomUUID(), mgrId, "m@nova.fr", Set.of("MANAGER"), Set.of("employee-docs:read:team"));
         PagedResult<EmployeeDocumentResponse> mgrList =
                 service.list(empId, null, null, null, PagedRequest.of(1, 20), manager);
-        assertThat(mgrList.items()).extracting(EmployeeDocumentResponse::documentType)
+        assertThat(mgrList.items())
+                .extracting(EmployeeDocumentResponse::documentType)
                 .containsExactly("DIPLOMA");
 
         assertThatThrownBy(() -> service.getById(rib.getId(), manager))
@@ -141,8 +142,7 @@ class EmployeeDocumentServiceTest {
         UUID empId = UUID.randomUUID();
         when(empRepo.existsById(empId)).thenReturn(true);
 
-        EmployeeDocumentService service =
-                new EmployeeDocumentService(docRepo, empRepo, posRepo, storage, validator);
+        EmployeeDocumentService service = new EmployeeDocumentService(docRepo, empRepo, posRepo, storage, validator);
         CurrentUser hr = new CurrentUser(
                 UUID.randomUUID(), UUID.randomUUID(), "hr@nova.fr", Set.of("HR"), Set.of("employee-docs:write:all"));
 

@@ -89,13 +89,9 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ProblemDetail> handleAccessDenied(
-            AccessDeniedException ex, HttpServletRequest request) {
+    public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
         ProblemDetail problem = buildProblem(
-                HttpStatus.FORBIDDEN,
-                "auth.forbidden",
-                "You do not have permission to perform this action.",
-                request);
+                HttpStatus.FORBIDDEN, "auth.forbidden", "You do not have permission to perform this action.", request);
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(problem);
@@ -105,7 +101,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleUnreadablePayload(
             HttpMessageNotReadableException ex, HttpServletRequest request) {
         ProblemDetail problem = buildProblem(
-                HttpStatus.BAD_REQUEST, "request.malformed_json", "Request body is missing or malformed JSON.", request);
+                HttpStatus.BAD_REQUEST,
+                "request.malformed_json",
+                "Request body is missing or malformed JSON.",
+                request);
         return ResponseEntity.badRequest()
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                 .body(problem);

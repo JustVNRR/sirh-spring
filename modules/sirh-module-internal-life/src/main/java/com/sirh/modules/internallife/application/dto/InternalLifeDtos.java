@@ -98,6 +98,5 @@ public final class InternalLifeDtos {
             Instant updatedAtUtc,
             long rowVersion) {}
 
-    public record TreatRseIdeaRequest(
-            @NotNull RseIdeaStatus status, @Size(max = 2000) String hrComment) {}
+    public record TreatRseIdeaRequest(@NotNull RseIdeaStatus status, @Size(max = 2000) String hrComment) {}
 }

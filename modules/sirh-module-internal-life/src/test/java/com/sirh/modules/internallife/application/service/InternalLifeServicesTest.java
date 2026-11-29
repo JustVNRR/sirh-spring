@@ -50,7 +50,13 @@ class InternalLifeServicesTest {
                 .thenReturn(new ValidatedFile("doc.pdf", "pdf", "application/pdf", PDF_BYTES.length));
         when(storage.store(any(), any(), any(), any(), any()))
                 .thenReturn(new StoredFileMetadata(
-                        "k1", StorageScope.COMMON_PUBLIC, "doc.pdf", "application/pdf", PDF_BYTES.length, false));
+                        "k1",
+                        StorageScope.COMMON_PUBLIC,
+                        "doc.pdf",
+                        "application/pdf",
+                        PDF_BYTES.length,
+                        false,
+                        "a".repeat(64)));
         when(repo.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         CommonDocumentService service = new CommonDocumentService(repo, org, storage, validator);
@@ -95,11 +101,41 @@ class InternalLifeServicesTest {
         when(org.findContractTypeById(cdiId))
                 .thenReturn(Optional.of(new ContractTypeSummary(cdiId, "CDI", "CDI", true, true)));
         CommonDocument globalKit = CommonDocument.create(
-                null, null, CommonDocumentCategory.WELCOME_KIT, "Kit Global", null, true, "k1", "g.pdf", "application/pdf", 10L, "a".repeat(64));
+                null,
+                null,
+                CommonDocumentCategory.WELCOME_KIT,
+                "Kit Global",
+                null,
+                true,
+                "k1",
+                "g.pdf",
+                "application/pdf",
+                10L,
+                "a".repeat(64));
         CommonDocument cdiKit = CommonDocument.create(
-                null, cdiId, CommonDocumentCategory.WELCOME_KIT, "Kit CDI", null, true, "k2", "cdi.pdf", "application/pdf", 10L, "b".repeat(64));
+                null,
+                cdiId,
+                CommonDocumentCategory.WELCOME_KIT,
+                "Kit CDI",
+                null,
+                true,
+                "k2",
+                "cdi.pdf",
+                "application/pdf",
+                10L,
+                "b".repeat(64));
         CommonDocument cddKit = CommonDocument.create(
-                null, cddId, CommonDocumentCategory.WELCOME_KIT, "Kit CDD", null, true, "k3", "cdd.pdf", "application/pdf", 10L, "c".repeat(64));
+                null,
+                cddId,
+                CommonDocumentCategory.WELCOME_KIT,
+                "Kit CDD",
+                null,
+                true,
+                "k3",
+                "cdd.pdf",
+                "application/pdf",
+                10L,
+                "c".repeat(64));
         when(repo.findAll()).thenReturn(List.of(globalKit, cdiKit, cddKit));
 
         PagedResult<CommonDocumentResponse> cdiResults =
@@ -126,9 +162,17 @@ class InternalLifeServicesTest {
         when(repo.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         CurrentUser author = new CurrentUser(
-                UUID.randomUUID(), authorEmpId, "emp@nova.fr", Set.of("EMPLOYEE"), Set.of("rse:read:self", "rse:write"));
+                UUID.randomUUID(),
+                authorEmpId,
+                "emp@nova.fr",
+                Set.of("EMPLOYEE"),
+                Set.of("rse:read:self", "rse:write"));
         CurrentUser intruder = new CurrentUser(
-                UUID.randomUUID(), otherEmpId, "other@nova.fr", Set.of("EMPLOYEE"), Set.of("rse:read:self", "rse:write"));
+                UUID.randomUUID(),
+                otherEmpId,
+                "other@nova.fr",
+                Set.of("EMPLOYEE"),
+                Set.of("rse:read:self", "rse:write"));
         CurrentUser hr = new CurrentUser(
                 UUID.randomUUID(), UUID.randomUUID(), "hr@nova.fr", Set.of("HR"), Set.of("rse:read:all", "rse:treat"));
 

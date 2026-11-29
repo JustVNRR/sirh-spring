@@ -16,13 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 class ModularArchitectureTest {
 
-    private static final List<String> BUSINESS_MODULES = List.of(
-            "identity",
-            "organization",
-            "humanresources",
-            "contracts",
-            "health",
-            "internallife");
+    private static final List<String> BUSINESS_MODULES =
+            List.of("identity", "organization", "humanresources", "contracts", "health", "internallife");
 
     private static JavaClasses importedClasses;
 
@@ -48,7 +43,8 @@ class ModularArchitectureTest {
                     .dependOnClassesThat()
                     .resideInAnyPackage(forbiddenOtherModules)
                     .allowEmptyShould(true)
-                    .because("Inter-module communication must exclusively use sirh-building-blocks-application ports or domain events (ADR-01)")
+                    .because(
+                            "Inter-module communication must exclusively use sirh-building-blocks-application ports or domain events (ADR-01)")
                     .check(importedClasses);
         }
     }
@@ -69,7 +65,8 @@ class ModularArchitectureTest {
                         "org.hibernate..",
                         "jakarta.servlet..")
                 .allowEmptyShould(true)
-                .because("Domain layer must contain pure business rules with zero framework or JPA dependencies (ADR-01)")
+                .because(
+                        "Domain layer must contain pure business rules with zero framework or JPA dependencies (ADR-01)")
                 .check(importedClasses);
     }
 
@@ -89,7 +86,8 @@ class ModularArchitectureTest {
                         "org.springframework.web..",
                         "jakarta.servlet..")
                 .allowEmptyShould(true)
-                .because("Application layer must remain decoupled from infrastructure, presentation, and Spring Data JPA (ADR-01)")
+                .because(
+                        "Application layer must remain decoupled from infrastructure, presentation, and Spring Data JPA (ADR-01)")
                 .check(importedClasses);
     }
 

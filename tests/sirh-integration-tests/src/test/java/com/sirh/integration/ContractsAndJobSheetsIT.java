@@ -9,7 +9,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -21,8 +20,8 @@ class ContractsAndJobSheetsIT extends AbstractIntegrationTest {
 
     private static final String DEMO_COMPANY_ID = "01900000-0000-7000-8000-000000000101";
     private static final String DEMO_EMPLOYEE_POSITION_ID = "01900000-0000-7000-8000-000000000303";
-    private static final byte[] VALID_PDF_BYTES = "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"
-            .getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] VALID_PDF_BYTES =
+            "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n".getBytes(StandardCharsets.US_ASCII);
 
     @Test
     void nativePdfPreviewGenerationAbacPositionConflictAndJobSheets() throws Exception {
@@ -35,7 +34,12 @@ class ContractsAndJobSheetsIT extends AbstractIntegrationTest {
                         get("/api/v1/contract-types").header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isOk())
                 .andReturn();
-        String cdiId = objectMapper.readTree(typesRes.getResponse().getContentAsString()).get(0).get("id").asText();
+        String cdiId = objectMapper
+                .readTree(typesRes.getResponse().getContentAsString())
+                .get("items")
+                .get(0)
+                .get("id")
+                .asText();
 
         // 1. Template variables catalog
         mockMvc.perform(get("/api/v1/contract-models/variables").header("Authorization", "Bearer " + adminJwt))
@@ -47,25 +51,38 @@ class ContractsAndJobSheetsIT extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + adminJwt)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
-                                "companyId", DEMO_COMPANY_ID,
-                                "contractTypeId", cdiId,
-                                "name", "Broken Model",
-                                "templateContent", "{% if employee.full_name %} unclosed"))))
+                                "companyId",
+                                DEMO_COMPANY_ID,
+                                "contractTypeId",
+                                cdiId,
+                                "name",
+                                "Broken Model",
+                                "templateContent",
+                                "{% if employee.full_name %} unclosed"))))
                 .andExpect(status().isBadRequest());
 
         // 3. Create valid ContractModel -> 201
-        MvcResult modelRes = mockMvc.perform(post("/api/v1/contract-models")
-                        .header("Authorization", "Bearer " + adminJwt)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of(
-                                "companyId", DEMO_COMPANY_ID,
-                                "contractTypeId", cdiId,
-                                "name", "CDI Standard IT",
-                                "templateContent",
-                                "# Contrat {{ position.contract_type }}\n\nEntre **{{ company.name }}** et **{{ employee.full_name }}**."))))
+        MvcResult modelRes = mockMvc.perform(
+                        post("/api/v1/contract-models")
+                                .header("Authorization", "Bearer " + adminJwt)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        objectMapper.writeValueAsString(
+                                                Map.of(
+                                                        "companyId",
+                                                        DEMO_COMPANY_ID,
+                                                        "contractTypeId",
+                                                        cdiId,
+                                                        "name",
+                                                        "CDI Standard IT",
+                                                        "templateContent",
+                                                        "# Contrat {{ position.contract_type }}\n\nEntre **{{ company.name }}** et **{{ employee.full_name }}**."))))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String modelId = objectMapper.readTree(modelRes.getResponse().getContentAsString()).get("id").asText();
+        String modelId = objectMapper
+                .readTree(modelRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
         // 4. Live native PDF preview (no persistence) -> 200 application/pdf with %PDF- magic bytes
         MvcResult previewRes = mockMvc.perform(post("/api/v1/contract-models/" + modelId + "/preview")
@@ -90,7 +107,10 @@ class ContractsAndJobSheetsIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.generated").value(true))
                 .andExpect(jsonPath("$.status").value("DRAFT"))
                 .andReturn();
-        String contractId = objectMapper.readTree(genRes.getResponse().getContentAsString()).get("id").asText();
+        String contractId = objectMapper
+                .readTree(genRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
         mockMvc.perform(post("/api/v1/contracts/generate")
                         .header("Authorization", "Bearer " + adminJwt)
@@ -129,15 +149,18 @@ class ContractsAndJobSheetsIT extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String sheetId = objectMapper.readTree(sheetRes.getResponse().getContentAsString()).get("id").asText();
+        String sheetId = objectMapper
+                .readTree(sheetRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
         mockMvc.perform(get("/api/v1/job-sheets/by-position/" + DEMO_EMPLOYEE_POSITION_ID)
                         .header("Authorization", "Bearer " + managerJwt))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Fiche Développeuse Full-Stack"));
 
-        MvcResult mgrSheetPdf = mockMvc.perform(get("/api/v1/job-sheets/" + sheetId + "/file")
-                        .header("Authorization", "Bearer " + managerJwt))
+        MvcResult mgrSheetPdf = mockMvc.perform(
+                        get("/api/v1/job-sheets/" + sheetId + "/file").header("Authorization", "Bearer " + managerJwt))
                 .andExpect(status().isOk())
                 .andReturn();
         assertThat(mgrSheetPdf.getResponse().getContentAsByteArray()).isEqualTo(VALID_PDF_BYTES);

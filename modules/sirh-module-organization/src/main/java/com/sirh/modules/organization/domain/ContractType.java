@@ -32,13 +32,11 @@ public final class ContractType extends AuditableEntity {
     }
 
     public static ContractType createSystem(String code, String label) {
-        return new ContractType(
-                UuidV7Generator.nextId(), code, label, true, true, null, null, null, null, 0L);
+        return new ContractType(UuidV7Generator.nextId(), code, label, true, true, null, null, null, null, 0L);
     }
 
     public static ContractType createCustom(String code, String label, boolean active) {
-        return new ContractType(
-                UuidV7Generator.nextId(), code, label, false, active, null, null, null, null, 0L);
+        return new ContractType(UuidV7Generator.nextId(), code, label, false, active, null, null, null, null, 0L);
     }
 
     public static String normalizeCode(String rawCode) {

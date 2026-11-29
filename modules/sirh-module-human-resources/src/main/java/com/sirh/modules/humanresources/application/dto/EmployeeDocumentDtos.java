@@ -41,10 +41,7 @@ public final class EmployeeDocumentDtos {
             Instant expiryReminder7SentAt) {}
 
     public record ResidentPermitDetailsResponse(
-            String permitNumber,
-            LocalDate expiryDate,
-            Instant expiryReminder30SentAt,
-            Instant expiryReminder7SentAt) {}
+            String permitNumber, LocalDate expiryDate, Instant expiryReminder30SentAt, Instant expiryReminder7SentAt) {}
 
     public record EmployeeDocumentResponse(
             UUID id,

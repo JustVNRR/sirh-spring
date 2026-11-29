@@ -78,7 +78,8 @@ public class MedicalVisitService {
             source = visitRepository.findByEmployeeId(actor.employeeId());
         }
 
-        Instant fromInstant = fromDate != null ? fromDate.atStartOfDay(ZoneOffset.UTC).toInstant() : null;
+        Instant fromInstant =
+                fromDate != null ? fromDate.atStartOfDay(ZoneOffset.UTC).toInstant() : null;
         Instant toInstant =
                 toDate != null ? toDate.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant() : null;
 

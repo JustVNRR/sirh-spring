@@ -9,7 +9,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "permissions", schema = "sirh_identity")
+@Table(name = "permissions", catalog = "sirh_identity")
 public class PermissionJpaEntity {
 
     @Id

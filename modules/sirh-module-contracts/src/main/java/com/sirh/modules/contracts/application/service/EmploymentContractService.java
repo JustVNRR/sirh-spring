@@ -76,7 +76,8 @@ public class EmploymentContractService {
 
         UUID effectiveEmployeeId = canReadAll ? employeeId : currentUser.employeeId();
         ContractStatus parsedStatus = parseOptionalStatus(statusFilter);
-        String searchLower = (search == null || search.isBlank()) ? null : search.trim().toLowerCase(Locale.ROOT);
+        String searchLower =
+                (search == null || search.isBlank()) ? null : search.trim().toLowerCase(Locale.ROOT);
 
         List<EmploymentContractResponse> filtered = contractRepository.findAll().stream()
                 .filter(c -> effectiveEmployeeId == null || effectiveEmployeeId.equals(c.getEmployeeId()))
@@ -93,7 +94,8 @@ public class EmploymentContractService {
         int total = filtered.size();
         int fromIndex = Math.min(pagedRequest.zeroBasedPage() * pagedRequest.pageSize(), total);
         int toIndex = Math.min(fromIndex + pagedRequest.pageSize(), total);
-        return PagedResult.of(filtered.subList(fromIndex, toIndex), pagedRequest.page(), pagedRequest.pageSize(), total);
+        return PagedResult.of(
+                filtered.subList(fromIndex, toIndex), pagedRequest.page(), pagedRequest.pageSize(), total);
     }
 
     @Transactional(readOnly = true)
@@ -138,17 +140,17 @@ public class EmploymentContractService {
                 .orElseThrow(() -> new DomainException(ContractsErrors.companyNotFound(position.companyId())));
         OrganizationLookup.LocationSummary location =
                 organizationLookup.findLocationById(position.locationId()).orElse(null);
-        OrganizationLookup.ContractTypeSummary contractType =
-                organizationLookup.findContractTypeById(position.contractTypeId()).orElse(null);
+        OrganizationLookup.ContractTypeSummary contractType = organizationLookup
+                .findContractTypeById(position.contractTypeId())
+                .orElse(null);
 
         String title = (request.title() == null || request.title().isBlank())
                 ? model.getName() + " - " + employee.firstName() + " " + employee.lastName()
                 : request.title().trim();
 
-        Map<String, Object> variables = ContractTemplateContextBuilder.buildFromRealData(
-                employee, company, position, location, contractType);
-        byte[] pdfBytes =
-                pdfContractGenerator.renderPdf(title, company.name(), model.getTemplateContent(), variables);
+        Map<String, Object> variables =
+                ContractTemplateContextBuilder.buildFromRealData(employee, company, position, location, contractType);
+        byte[] pdfBytes = pdfContractGenerator.renderPdf(title, company.name(), model.getTemplateContent(), variables);
 
         String fileName = SlugGenerator.toSlug(title);
         if (fileName.isEmpty()) {

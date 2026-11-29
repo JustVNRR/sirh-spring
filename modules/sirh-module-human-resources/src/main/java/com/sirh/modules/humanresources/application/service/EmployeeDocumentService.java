@@ -75,9 +75,11 @@ public class EmployeeDocumentService {
 
         EmployeeDocumentCategory parsedCategory = parseOptionalCategory(categoryFilter);
         Set<EmployeeDocumentType> parsedTypes = parseOptionalTypes(documentTypeFilters);
-        String searchLower = (search == null || search.isBlank()) ? null : search.trim().toLowerCase(Locale.ROOT);
+        String searchLower =
+                (search == null || search.isBlank()) ? null : search.trim().toLowerCase(Locale.ROOT);
 
-        Set<UUID> subordinates = canReadTeam && !canReadAll ? findDirectSubordinates(currentUser.employeeId()) : Set.of();
+        Set<UUID> subordinates =
+                canReadTeam && !canReadAll ? findDirectSubordinates(currentUser.employeeId()) : Set.of();
 
         List<EmployeeDocumentResponse> filtered = documentRepository.findAll().stream()
                 .filter(doc -> canUserReadDocument(doc, currentUser, subordinates))
@@ -85,14 +87,16 @@ public class EmployeeDocumentService {
                 .filter(doc -> parsedCategory == null || parsedCategory == doc.getCategory())
                 .filter(doc -> parsedTypes.isEmpty() || parsedTypes.contains(doc.getDocumentType()))
                 .filter(doc -> matchesSearch(doc, searchLower))
-                .sorted(Comparator.comparing(EmployeeDocument::getCreatedAtUtc, Comparator.nullsLast(Comparator.reverseOrder())))
+                .sorted(Comparator.comparing(
+                        EmployeeDocument::getCreatedAtUtc, Comparator.nullsLast(Comparator.reverseOrder())))
                 .map(EmployeeDocumentService::toResponse)
                 .toList();
 
         int total = filtered.size();
         int fromIndex = Math.min(pagedRequest.zeroBasedPage() * pagedRequest.pageSize(), total);
         int toIndex = Math.min(fromIndex + pagedRequest.pageSize(), total);
-        return PagedResult.of(filtered.subList(fromIndex, toIndex), pagedRequest.page(), pagedRequest.pageSize(), total);
+        return PagedResult.of(
+                filtered.subList(fromIndex, toIndex), pagedRequest.page(), pagedRequest.pageSize(), total);
     }
 
     @Transactional(readOnly = true)
@@ -128,9 +132,10 @@ public class EmployeeDocumentService {
             throw new DomainException(HumanResourcesErrors.invalidDocumentPayload("file is required."));
         }
 
-        RqthCertificateDetails rqth = buildRqthDetails(docType, cmd.rqthExpiryDate(), cmd.rqthWorkplaceAccommodation(), null);
-        ResidentPermitDetails permit = buildResidentPermitDetails(
-                docType, cmd.residentPermitNumber(), cmd.residentPermitExpiryDate(), null);
+        RqthCertificateDetails rqth =
+                buildRqthDetails(docType, cmd.rqthExpiryDate(), cmd.rqthWorkplaceAccommodation(), null);
+        ResidentPermitDetails permit =
+                buildResidentPermitDetails(docType, cmd.residentPermitNumber(), cmd.residentPermitExpiryDate(), null);
 
         FileValidator.ValidatedFile validated =
                 fileValidator.validate(cmd.originalFileName(), cmd.fileBytes(), ALLOWED_EXTENSIONS);
@@ -178,8 +183,8 @@ public class EmployeeDocumentService {
             throw new DomainException(HumanResourcesErrors.invalidDocumentPayload("title is required."));
         }
 
-        RqthCertificateDetails rqth = buildRqthDetails(
-                newType, cmd.rqthExpiryDate(), cmd.rqthWorkplaceAccommodation(), doc.getRqthDetails());
+        RqthCertificateDetails rqth =
+                buildRqthDetails(newType, cmd.rqthExpiryDate(), cmd.rqthWorkplaceAccommodation(), doc.getRqthDetails());
         ResidentPermitDetails permit = buildResidentPermitDetails(
                 newType, cmd.residentPermitNumber(), cmd.residentPermitExpiryDate(), doc.getResidentPermitDetails());
 
@@ -310,10 +315,7 @@ public class EmployeeDocumentService {
     }
 
     private static ResidentPermitDetails buildResidentPermitDetails(
-            EmployeeDocumentType type,
-            String permitNumber,
-            LocalDate expiryDate,
-            ResidentPermitDetails existing) {
+            EmployeeDocumentType type, String permitNumber, LocalDate expiryDate, ResidentPermitDetails existing) {
         if (type != EmployeeDocumentType.RESIDENT_PERMIT) {
             return null;
         }

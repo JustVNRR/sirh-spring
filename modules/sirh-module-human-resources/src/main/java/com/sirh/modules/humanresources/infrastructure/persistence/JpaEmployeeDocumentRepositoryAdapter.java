@@ -40,8 +40,7 @@ public class JpaEmployeeDocumentRepositoryAdapter implements EmployeeDocumentRep
 
     @Override
     public EmployeeDocument save(EmployeeDocument doc) {
-        EmployeeDocumentJpaEntity entity =
-                springRepo.findById(doc.getId()).orElseGet(EmployeeDocumentJpaEntity::new);
+        EmployeeDocumentJpaEntity entity = springRepo.findById(doc.getId()).orElseGet(EmployeeDocumentJpaEntity::new);
         entity.setId(doc.getId());
         entity.setEmployeeId(doc.getEmployeeId());
         entity.setCategory(doc.getCategory());

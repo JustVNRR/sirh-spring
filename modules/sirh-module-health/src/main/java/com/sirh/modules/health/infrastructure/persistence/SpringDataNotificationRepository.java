@@ -16,7 +16,8 @@ public interface SpringDataNotificationRepository extends JpaRepository<Notifica
     long countByEmployeeIdAndReadFalse(UUID employeeId);
 
     @Modifying(clearAutomatically = true)
-    @Query("""
+    @Query(
+            """
             UPDATE NotificationJpaEntity n
             SET n.read = true, n.readAtUtc = :readAtUtc
             WHERE n.employeeId = :employeeId AND n.read = false

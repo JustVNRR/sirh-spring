@@ -39,9 +39,10 @@ public final class PasswordPolicy {
         }
 
         if (!hasUpper || !hasLower || !hasDigit || !hasSymbol) {
-            return Optional.of(DomainError.validation(
-                    "password.complexity",
-                    "Password must include at least one uppercase letter, one lowercase letter, one digit, and one special character."));
+            return Optional.of(
+                    DomainError.validation(
+                            "password.complexity",
+                            "Password must include at least one uppercase letter, one lowercase letter, one digit, and one special character."));
         }
         return Optional.empty();
     }

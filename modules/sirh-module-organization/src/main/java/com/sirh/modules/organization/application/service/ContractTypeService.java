@@ -20,8 +20,7 @@ public class ContractTypeService {
     private final List<ContractTypeReferenceChecker> referenceCheckers;
 
     public ContractTypeService(
-            ContractTypeRepository contractTypeRepository,
-            List<ContractTypeReferenceChecker> referenceCheckers) {
+            ContractTypeRepository contractTypeRepository, List<ContractTypeReferenceChecker> referenceCheckers) {
         this.contractTypeRepository = contractTypeRepository;
         this.referenceCheckers = referenceCheckers == null ? List.of() : List.copyOf(referenceCheckers);
     }

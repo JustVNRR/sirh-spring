@@ -10,7 +10,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "refresh_tokens", schema = "sirh_identity")
+@Table(name = "refresh_tokens", catalog = "sirh_identity")
 public class RefreshTokenJpaEntity {
 
     @Id

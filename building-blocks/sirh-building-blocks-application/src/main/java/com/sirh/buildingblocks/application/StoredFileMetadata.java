@@ -6,4 +6,5 @@ public record StoredFileMetadata(
         String originalFileName,
         String contentType,
         long sizeBytes,
-        boolean encrypted) {}
+        boolean encrypted,
+        String sha256Hash) {}

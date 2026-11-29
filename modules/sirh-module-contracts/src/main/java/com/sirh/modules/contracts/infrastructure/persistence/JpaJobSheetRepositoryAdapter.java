@@ -31,8 +31,7 @@ public class JpaJobSheetRepositoryAdapter implements JobSheetRepository {
 
     @Override
     public JobSheet save(JobSheet jobSheet) {
-        JobSheetJpaEntity entity =
-                springRepo.findById(jobSheet.getId()).orElseGet(JobSheetJpaEntity::new);
+        JobSheetJpaEntity entity = springRepo.findById(jobSheet.getId()).orElseGet(JobSheetJpaEntity::new);
         entity.setId(jobSheet.getId());
         entity.setPositionId(jobSheet.getPositionId());
         entity.setEmployeeId(jobSheet.getEmployeeId());

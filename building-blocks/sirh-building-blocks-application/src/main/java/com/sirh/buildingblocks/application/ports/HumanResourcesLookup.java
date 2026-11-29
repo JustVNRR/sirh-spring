@@ -21,12 +21,7 @@ public interface HumanResourcesLookup {
     List<UUID> findDirectSubordinateIds(UUID managerEmployeeId);
 
     record EmployeeSummary(
-            UUID id,
-            UUID userId,
-            String firstName,
-            String lastName,
-            String professionalEmail,
-            boolean active) {}
+            UUID id, UUID userId, String firstName, String lastName, String professionalEmail, boolean active) {}
 
     record EmployeeContractProfile(
             UUID id,

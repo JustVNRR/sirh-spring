@@ -13,10 +13,12 @@ public interface SpringDataRefreshTokenRepository extends JpaRepository<RefreshT
     Optional<RefreshTokenJpaEntity> findByTokenHash(String tokenHash);
 
     @Modifying
-    @Query("update RefreshTokenJpaEntity t set t.revokedAtUtc = :revokedAt where t.userId = :userId and t.revokedAtUtc is null")
+    @Query(
+            "update RefreshTokenJpaEntity t set t.revokedAtUtc = :revokedAt where t.userId = :userId and t.revokedAtUtc is null")
     int revokeAllByUserId(UUID userId, Instant revokedAt);
 
     @Modifying
-    @Query("update RefreshTokenJpaEntity t set t.revokedAtUtc = :revokedAt where t.familyId = :familyId and t.revokedAtUtc is null")
+    @Query(
+            "update RefreshTokenJpaEntity t set t.revokedAtUtc = :revokedAt where t.familyId = :familyId and t.revokedAtUtc is null")
     int revokeAllByFamilyId(UUID familyId, Instant revokedAt);
 }

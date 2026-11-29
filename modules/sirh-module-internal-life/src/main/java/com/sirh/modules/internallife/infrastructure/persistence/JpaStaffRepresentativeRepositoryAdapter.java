@@ -37,8 +37,7 @@ public class JpaStaffRepresentativeRepositoryAdapter implements StaffRepresentat
 
     @Override
     public StaffRepresentative save(StaffRepresentative r) {
-        StaffRepresentativeJpaEntity e =
-                springRepo.findById(r.getId()).orElseGet(StaffRepresentativeJpaEntity::new);
+        StaffRepresentativeJpaEntity e = springRepo.findById(r.getId()).orElseGet(StaffRepresentativeJpaEntity::new);
         e.setId(r.getId());
         e.setCompanyId(r.getCompanyId());
         e.setEmployeeId(r.getEmployeeId());

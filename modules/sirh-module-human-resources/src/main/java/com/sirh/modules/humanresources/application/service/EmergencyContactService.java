@@ -104,7 +104,8 @@ public class EmergencyContactService {
         if (currentUser.hasPermission(allPermission)) {
             return;
         }
-        boolean isSelf = currentUser.employeeId() != null && currentUser.employeeId().equals(targetEmployeeId);
+        boolean isSelf =
+                currentUser.employeeId() != null && currentUser.employeeId().equals(targetEmployeeId);
         if (isSelf && currentUser.hasPermission(selfPermission)) {
             return;
         }

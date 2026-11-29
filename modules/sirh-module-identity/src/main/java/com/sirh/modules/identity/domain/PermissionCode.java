@@ -100,9 +100,7 @@ public final class PermissionCode {
                 new Definition(EMPLOYEES_READ_ALL, "HumanResources", "Read all employee profiles"),
                 new Definition(EMPLOYEES_WRITE, "HumanResources", "Create, update and activate/deactivate employees"),
                 new Definition(
-                        EMPLOYEES_MANAGE_PRIVILEGED,
-                        "HumanResources",
-                        "Assign or manage ADMIN/SUPER_ADMIN accounts"),
+                        EMPLOYEES_MANAGE_PRIVILEGED, "HumanResources", "Assign or manage ADMIN/SUPER_ADMIN accounts"),
                 new Definition(POSITIONS_READ_SELF, "HumanResources", "Read own position history"),
                 new Definition(POSITIONS_READ_TEAM, "HumanResources", "Read direct reports positions"),
                 new Definition(POSITIONS_READ_ALL, "HumanResources", "Read all employee positions"),
@@ -112,7 +110,8 @@ public final class PermissionCode {
                 new Definition(EMERGENCY_CONTACTS_WRITE_SELF, "HumanResources", "Manage own emergency contacts"),
                 new Definition(EMERGENCY_CONTACTS_WRITE_ALL, "HumanResources", "Manage all emergency contacts"),
                 new Definition(EMPLOYEE_DOCS_READ_SELF, "HumanResources", "Read own non-sensitive documents"),
-                new Definition(EMPLOYEE_DOCS_READ_TEAM, "HumanResources", "Read direct reports non-sensitive documents"),
+                new Definition(
+                        EMPLOYEE_DOCS_READ_TEAM, "HumanResources", "Read direct reports non-sensitive documents"),
                 new Definition(EMPLOYEE_DOCS_READ_ALL, "HumanResources", "Read all employee documents"),
                 new Definition(
                         EMPLOYEE_DOCS_READ_SENSITIVE,

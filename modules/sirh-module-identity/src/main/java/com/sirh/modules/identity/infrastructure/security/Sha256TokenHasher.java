@@ -43,7 +43,6 @@ public final class Sha256TokenHasher implements TokenHasher {
         if (hashA == null || hashB == null) {
             return false;
         }
-        return MessageDigest.isEqual(
-                hashA.getBytes(StandardCharsets.UTF_8), hashB.getBytes(StandardCharsets.UTF_8));
+        return MessageDigest.isEqual(hashA.getBytes(StandardCharsets.UTF_8), hashB.getBytes(StandardCharsets.UTF_8));
     }
 }

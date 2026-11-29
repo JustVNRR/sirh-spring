@@ -60,9 +60,7 @@ public class CommonDocumentService {
                 (search == null || search.isBlank()) ? null : search.trim().toLowerCase(Locale.ROOT);
 
         List<CommonDocumentResponse> items = documentRepository.findAll().stream()
-                .filter(d -> companyId == null
-                        || d.getCompanyId() == null
-                        || companyId.equals(d.getCompanyId()))
+                .filter(d -> companyId == null || d.getCompanyId() == null || companyId.equals(d.getCompanyId()))
                 .filter(d -> category == null || d.getCategory() == category)
                 .filter(d -> isWelcomeKit == null || d.isWelcomeKit() == isWelcomeKit)
                 .filter(d -> contractTypeId == null

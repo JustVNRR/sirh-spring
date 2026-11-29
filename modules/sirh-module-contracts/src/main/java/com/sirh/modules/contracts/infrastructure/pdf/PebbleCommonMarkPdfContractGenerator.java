@@ -99,30 +99,23 @@ public class PebbleCommonMarkPdfContractGenerator implements PdfContractGenerato
     private static String wrapAsStyledXhtml(String title, String companyHeader, String bodyHtml) {
         String safeTitle = escapeXml(title == null ? "Contrat de Travail" : title);
         String safeCompany = escapeXml(companyHeader == null ? "SIRH" : companyHeader);
-        return """
-                <?xml version="1.0" encoding="UTF-8"?>
-                <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-                <html xmlns="http://www.w3.org/1999/xhtml" lang="fr">
-                <head>
-                  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-                  <title>%s</title>
-                  <style type="text/css">
-                    @page {
-                      size: A4;
-                      margin: 24mm 18mm 22mm 18mm;
-                      @top-left {
-                        content: "%s";
-                        font-family: sans-serif;
-                        font-size: 9pt;
-                        color: #475569;
-                      }
-                      @bottom-right {
-                        content: "Page " counter(page) " / " counter(pages);
-                        font-family: sans-serif;
-                        font-size: 8.5pt;
-                        color: #64748b;
-                      }
-                    }
+        return new StringBuilder(2048)
+                .append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+                .append("<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Strict//EN\" "
+                        + "\"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd\">\n")
+                .append("<html xmlns=\"http://www.w3.org/1999/xhtml\" lang=\"fr\">\n<head>\n")
+                .append("  <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n")
+                .append("  <title>")
+                .append(safeTitle)
+                .append("</title>\n  <style type=\"text/css\">\n")
+                .append("    @page {\n      size: A4;\n      margin: 24mm 18mm 22mm 18mm;\n")
+                .append("      @top-left { content: \"")
+                .append(safeCompany)
+                .append("\"; font-family: sans-serif; font-size: 9pt; color: #475569; }\n")
+                .append("      @bottom-right { content: \"Page \" counter(page) \" / \" counter(pages); "
+                        + "font-family: sans-serif; font-size: 8.5pt; color: #64748b; }\n    }\n")
+                .append(
+                        """
                     body {
                       font-family: sans-serif;
                       font-size: 10.5pt;
@@ -150,20 +143,21 @@ public class PebbleCommonMarkPdfContractGenerator implements PdfContractGenerato
                     h2 { font-size: 12pt; margin-top: 12pt; margin-bottom: 4pt; }
                     h3 { font-size: 11pt; margin-top: 10pt; margin-bottom: 4pt; }
                     p { margin-top: 0; margin-bottom: 8pt; text-align: justify; }
-                    table { width: 100%%; border-collapse: collapse; margin: 10pt 0; }
+                    table { width: 100%; border-collapse: collapse; margin: 10pt 0; }
                     th, td { border: 0.75pt solid #cbd5e1; padding: 5pt 8pt; font-size: 9.5pt; text-align: left; }
                     th { background-color: #f8fafc; font-weight: bold; }
                   </style>
                 </head>
                 <body>
                   <div class="doc-header">
-                    <div class="doc-company">%s</div>
-                    <div class="doc-title">%s</div>
-                  </div>
-                  <div class="doc-body">%s</div>
-                </body>
-                </html>
-                """.formatted(safeTitle, safeCompany, safeCompany, safeTitle, bodyHtml);
+                    <div class="doc-company">""")
+                .append(safeCompany)
+                .append("</div>\n    <div class=\"doc-title\">")
+                .append(safeTitle)
+                .append("</div>\n  </div>\n  <div class=\"doc-body\">")
+                .append(bodyHtml)
+                .append("</div>\n</body>\n</html>\n")
+                .toString();
     }
 
     private static String escapeXml(String input) {

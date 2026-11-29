@@ -57,7 +57,8 @@ class HealthServicesTest {
         UUID employeeId = UUID.randomUUID();
         UUID managerId = UUID.randomUUID();
         when(hrLookup.findEmployeeById(employeeId))
-                .thenReturn(Optional.of(new EmployeeSummary(employeeId, "Camille", "Dubois", "cdubois@nova.fr", true)));
+                .thenReturn(Optional.of(new EmployeeSummary(
+                        employeeId, UUID.randomUUID(), "Camille", "Dubois", "cdubois@nova.fr", true)));
 
         // Missing convocation -> 400 validation error
         assertThatThrownBy(() -> service.create(
@@ -169,7 +170,8 @@ class HealthServicesTest {
         when(visitRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(notifRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(hrLookup.findEmployeeById(empId))
-                .thenReturn(Optional.of(new EmployeeSummary(empId, "Camille", "Dubois", "cdubois@nova.fr", true)));
+                .thenReturn(Optional.of(
+                        new EmployeeSummary(empId, UUID.randomUUID(), "Camille", "Dubois", "cdubois@nova.fr", true)));
         when(identity.findActiveRecipientsByRoleCodes(any()))
                 .thenReturn(List.of(new UserRecipient(UUID.randomUUID(), hrEmpId, "admin.rh@nova-conseil.fr")));
 
@@ -177,7 +179,13 @@ class HealthServicesTest {
         when(expiringPort.findExpiringDocuments(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)))
                 .thenReturn(List.of(
                         new ExpiringDocumentItem(
-                                rqthDocId, empId, "RQTH_CERTIFICATE", "RQTH 2026", LocalDate.of(2026, 12, 21), null, null),
+                                rqthDocId,
+                                empId,
+                                "RQTH_CERTIFICATE",
+                                "RQTH 2026",
+                                LocalDate.of(2026, 12, 21),
+                                null,
+                                null),
                         new ExpiringDocumentItem(
                                 permitDocId,
                                 empId,
@@ -200,7 +208,14 @@ class HealthServicesTest {
         // Verify storage/validator unused constants kept clean
         assertThat(PDF_BYTES.length).isGreaterThan(0);
         assertThat(StorageScope.EMPLOYEE_SENSITIVE.isEncrypted()).isTrue();
-        assertThat(new StoredFileMetadata("k", StorageScope.EMPLOYEE_SENSITIVE, "a.pdf", "application/pdf", 10L, true)
+        assertThat(new StoredFileMetadata(
+                                "k",
+                                StorageScope.EMPLOYEE_SENSITIVE,
+                                "a.pdf",
+                                "application/pdf",
+                                10L,
+                                true,
+                                "a".repeat(64))
                         .sizeBytes())
                 .isEqualTo(10L);
     }

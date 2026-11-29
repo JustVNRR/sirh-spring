@@ -15,7 +15,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "roles", schema = "sirh_identity")
+@Table(name = "roles", catalog = "sirh_identity")
 public class RoleJpaEntity {
 
     @Id
@@ -33,10 +33,7 @@ public class RoleJpaEntity {
     private int priority;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(
-            name = "role_permissions",
-            schema = "sirh_identity",
-            joinColumns = @JoinColumn(name = "role_id"))
+    @CollectionTable(name = "role_permissions", catalog = "sirh_identity", joinColumns = @JoinColumn(name = "role_id"))
     @Column(name = "permission_code", nullable = false, length = 100)
     private Set<String> permissionCodes = new HashSet<>();
 

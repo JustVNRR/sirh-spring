@@ -40,7 +40,11 @@ class RolePermissionServiceTest {
         when(roleRepository.findById(superAdminRole.getId())).thenReturn(Optional.of(superAdminRole));
 
         CurrentUser adminActor = new CurrentUser(
-                UUID.randomUUID(), UUID.randomUUID(), "admin.rh@nova-conseil.fr", Set.of("ADMIN", "HR"), Set.of("roles:manage-permissions"));
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "admin.rh@nova-conseil.fr",
+                Set.of("ADMIN", "HR"),
+                Set.of("roles:manage-permissions"));
 
         assertThatThrownBy(() -> service.updateRolePermissions(
                         superAdminRole.getId(), new UpdateRolePermissionsRequest(Set.of("roles:read")), adminActor))
@@ -58,7 +62,11 @@ class RolePermissionServiceTest {
         when(roleRepository.save(any(Role.class))).thenAnswer(inv -> inv.getArgument(0));
 
         CurrentUser adminActor = new CurrentUser(
-                UUID.randomUUID(), UUID.randomUUID(), "admin.rh@nova-conseil.fr", Set.of("ADMIN"), Set.of("roles:manage-permissions"));
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "admin.rh@nova-conseil.fr",
+                Set.of("ADMIN"),
+                Set.of("roles:manage-permissions"));
 
         RolePermissionsResponse updated = service.updateRolePermissions(
                 managerRole.getId(),

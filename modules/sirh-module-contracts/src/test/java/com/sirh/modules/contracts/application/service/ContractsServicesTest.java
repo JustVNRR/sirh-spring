@@ -2,7 +2,6 @@ package com.sirh.modules.contracts.application.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -36,7 +35,8 @@ class ContractsServicesTest {
     void nativePdfGeneratorRendersValidPdfBytesAndRejectsInvalidOrForbiddenTemplates() {
         PebbleCommonMarkPdfContractGenerator generator = new PebbleCommonMarkPdfContractGenerator();
 
-        String validTemplate = """
+        String validTemplate =
+                """
                 # Contrat de Travail ({{ position.contract_type }})
 
                 Entre **{{ company.name }}** (SIRET {{ company.siret }}) et **{{ employee.full_name }}**.
@@ -94,15 +94,7 @@ class ContractsServicesTest {
                 "a".repeat(64),
                 true);
         JobSheet jobSheet = JobSheet.create(
-                posId,
-                empId,
-                "Fiche Dev",
-                "Missions",
-                "k-sheet",
-                "fiche.pdf",
-                "application/pdf",
-                512,
-                "b".repeat(64));
+                posId, empId, "Fiche Dev", "Missions", "k-sheet", "fiche.pdf", "application/pdf", 512, "b".repeat(64));
 
         when(contractRepo.findByPositionId(posId)).thenReturn(Optional.of(contract));
         when(jobSheetRepo.findByPositionId(posId)).thenReturn(Optional.of(jobSheet));

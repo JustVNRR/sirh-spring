@@ -51,8 +51,7 @@ public final class OrganizationErrors {
 
     public static DomainError systemContractTypeProtected() {
         return DomainError.forbidden(
-                "organization.system_contract_type_protected",
-                "System contract types cannot be deleted.");
+                "organization.system_contract_type_protected", "System contract types cannot be deleted.");
     }
 
     public static DomainError contractTypeReferenced() {

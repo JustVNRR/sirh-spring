@@ -61,7 +61,7 @@ public class RoleController {
     @Operation(summary = "Replace permissions assigned to a role (SUPER_ADMIN protected against privilege escalation)")
     public ResponseEntity<RolePermissionsResponse> updateRolePermissions(
             @PathVariable UUID id, @Valid @RequestBody UpdateRolePermissionsRequest request) {
-        return ResponseEntity.ok(rolePermissionService.updateRolePermissions(
-                id, request, currentUserProvider.requireCurrentUser()));
+        return ResponseEntity.ok(
+                rolePermissionService.updateRolePermissions(id, request, currentUserProvider.requireCurrentUser()));
     }
 }

@@ -42,8 +42,9 @@ class AzureBlobStorageAzuriteIT {
                 + blobEndpoint
                 + ";";
 
-        BlobServiceClient rawClient =
-                new BlobServiceClientBuilder().connectionString(connectionString).buildClient();
+        BlobServiceClient rawClient = new BlobServiceClientBuilder()
+                .connectionString(connectionString)
+                .buildClient();
         AesGcmCryptoService crypto = new AesGcmCryptoService("azurite-it-distinct-aes256-master-key-32-chars!");
         AzureBlobFileStorageService storage = new AzureBlobFileStorageService(rawClient, crypto, true);
 
@@ -69,8 +70,8 @@ class AzureBlobStorageAzuriteIT {
 
         // 2. COMMON_PUBLIC -> stored in cleartext
         byte[] welcomePdf = "%PDF-1.7 Welcome Kit Public".getBytes(StandardCharsets.UTF_8);
-        StoredFileMetadata publicMeta = storage.store(
-                StorageScope.COMMON_PUBLIC, "welcome-kits", "kit.pdf", "application/pdf", welcomePdf);
+        StoredFileMetadata publicMeta =
+                storage.store(StorageScope.COMMON_PUBLIC, "welcome-kits", "kit.pdf", "application/pdf", welcomePdf);
 
         byte[] rawPublicBlob = rawClient
                 .getBlobContainerClient(StorageScope.COMMON_PUBLIC.getContainerName())

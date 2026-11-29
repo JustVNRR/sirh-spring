@@ -24,14 +24,12 @@ public final class ContractTemplateContextBuilder {
             new TemplateVariableSpec("employee.birth_date", "employee", "Date de naissance (ISO)", "1994-03-10"),
             new TemplateVariableSpec("company.name", "company", "Raison sociale de l'entreprise", "Nova Conseil"),
             new TemplateVariableSpec("company.siret", "company", "Numéro SIRET (14 chiffres)", "73282932000074"),
-            new TemplateVariableSpec(
-                    "company.collective_agreement", "company", "Convention collective", "Syntec"),
+            new TemplateVariableSpec("company.collective_agreement", "company", "Convention collective", "Syntec"),
             new TemplateVariableSpec("position.job_title", "position", "Intitulé du poste", "Développeuse Full-Stack"),
             new TemplateVariableSpec("position.department", "position", "Département", "Technique"),
             new TemplateVariableSpec("position.start_at", "position", "Date de début (ISO)", "2026-01-15"),
             new TemplateVariableSpec("position.end_at", "position", "Date de fin (ISO, vide si CDI)", ""),
-            new TemplateVariableSpec(
-                    "position.annual_gross_salary", "position", "Salaire brut annuel (€)", "52000.00"),
+            new TemplateVariableSpec("position.annual_gross_salary", "position", "Salaire brut annuel (€)", "52000.00"),
             new TemplateVariableSpec("position.contract_type", "position", "Libellé du type de contrat", "CDI"),
             new TemplateVariableSpec("position.location_name", "position", "Nom du site de travail", "Siège Paris"),
             new TemplateVariableSpec("position.location_city", "position", "Ville du site", "Paris"),
@@ -56,7 +54,9 @@ public final class ContractTemplateContextBuilder {
         empMap.put("professional_email", nullToEmpty(employee.professionalEmail()));
         empMap.put("personal_email", nullToEmpty(employee.personalEmail()));
         empMap.put("address", nullToEmpty(employee.address()));
-        empMap.put("birth_date", employee.birthDate() == null ? "" : employee.birthDate().toString());
+        empMap.put(
+                "birth_date",
+                employee.birthDate() == null ? "" : employee.birthDate().toString());
 
         Map<String, Object> compMap = new LinkedHashMap<>();
         compMap.put("name", nullToEmpty(company.name()));
@@ -66,11 +66,14 @@ public final class ContractTemplateContextBuilder {
         Map<String, Object> posMap = new LinkedHashMap<>();
         posMap.put("job_title", nullToEmpty(position.jobTitle()));
         posMap.put("department", nullToEmpty(position.department()));
-        posMap.put("start_at", position.startAt() == null ? "" : position.startAt().toString());
+        posMap.put(
+                "start_at", position.startAt() == null ? "" : position.startAt().toString());
         posMap.put("end_at", position.endAt() == null ? "" : position.endAt().toString());
         posMap.put(
                 "annual_gross_salary",
-                position.annualGrossSalary() == null ? "" : position.annualGrossSalary().toPlainString());
+                position.annualGrossSalary() == null
+                        ? ""
+                        : position.annualGrossSalary().toPlainString());
         posMap.put("contract_type", contractType == null ? "" : nullToEmpty(contractType.label()));
         posMap.put("location_name", location == null ? "" : nullToEmpty(location.name()));
         posMap.put("location_city", location == null ? "" : nullToEmpty(location.city()));
@@ -96,9 +99,7 @@ public final class ContractTemplateContextBuilder {
         Map<String, Object> compMap = new LinkedHashMap<>();
         compMap.put("name", company != null ? nullToEmpty(company.name()) : "Nova Conseil");
         compMap.put("siret", company != null ? nullToEmpty(company.siret()) : "73282932000074");
-        compMap.put(
-                "collective_agreement",
-                company != null ? nullToEmpty(company.collectiveAgreement()) : "Syntec");
+        compMap.put("collective_agreement", company != null ? nullToEmpty(company.collectiveAgreement()) : "Syntec");
 
         Map<String, Object> posMap = new LinkedHashMap<>();
         posMap.put("job_title", "Développeuse Full-Stack");

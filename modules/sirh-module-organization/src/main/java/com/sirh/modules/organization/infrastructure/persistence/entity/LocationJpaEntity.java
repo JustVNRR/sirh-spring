@@ -10,7 +10,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "locations", schema = "sirh_organization")
+@Table(name = "locations", catalog = "sirh_organization")
 public class LocationJpaEntity extends BaseAuditableJpaEntity {
 
     @Id

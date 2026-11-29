@@ -46,9 +46,7 @@ public final class ContractsDtos {
     public record PreviewContractModelRequest(UUID positionId, UUID employeeId) {}
 
     public record GenerateContractRequest(
-            @NotNull UUID contractModelId,
-            @NotNull UUID positionId,
-            @Size(max = 200) String title) {}
+            @NotNull UUID contractModelId, @NotNull UUID positionId, @Size(max = 200) String title) {}
 
     public record ImportContractCommand(
             UUID positionId,
@@ -85,18 +83,10 @@ public final class ContractsDtos {
             String rowVersion) {}
 
     public record CreateJobSheetCommand(
-            UUID positionId,
-            String title,
-            String summary,
-            String originalFileName,
-            byte[] fileBytes) {}
+            UUID positionId, String title, String summary, String originalFileName, byte[] fileBytes) {}
 
     public record UpdateJobSheetCommand(
-            String title,
-            String summary,
-            String rowVersion,
-            String originalFileName,
-            byte[] fileBytes) {}
+            String title, String summary, String rowVersion, String originalFileName, byte[] fileBytes) {}
 
     public record JobSheetResponse(
             UUID id,

@@ -16,8 +16,7 @@ public interface SpringDataCompanyRepository extends JpaRepository<CompanyJpaEnt
             + "or c.siret like concat('%', :search, '%') "
             + "or lower(coalesce(c.city, '')) like lower(concat('%', :search, '%'))) "
             + "order by c.name asc")
-    Page<CompanyJpaEntity> search(
-            @Param("active") Boolean active, @Param("search") String search, Pageable pageable);
+    Page<CompanyJpaEntity> search(@Param("active") Boolean active, @Param("search") String search, Pageable pageable);
 
     boolean existsBySiret(String siret);
 

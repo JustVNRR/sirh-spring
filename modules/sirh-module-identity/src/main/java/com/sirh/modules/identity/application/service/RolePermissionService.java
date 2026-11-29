@@ -44,18 +44,16 @@ public class RolePermissionService {
 
     @Transactional(readOnly = true)
     public RolePermissionsResponse getRolePermissions(UUID roleId) {
-        Role role = roleRepository
-                .findById(roleId)
-                .orElseThrow(() -> new DomainException(IdentityErrors.roleNotFound()));
+        Role role =
+                roleRepository.findById(roleId).orElseThrow(() -> new DomainException(IdentityErrors.roleNotFound()));
         return toRolePermissionsResponse(role);
     }
 
     @Transactional
     public RolePermissionsResponse updateRolePermissions(
             UUID roleId, UpdateRolePermissionsRequest request, CurrentUser actor) {
-        Role targetRole = roleRepository
-                .findById(roleId)
-                .orElseThrow(() -> new DomainException(IdentityErrors.roleNotFound()));
+        Role targetRole =
+                roleRepository.findById(roleId).orElseThrow(() -> new DomainException(IdentityErrors.roleNotFound()));
 
         // Anti-escalation rule (ADR-03): ADMIN cannot modify SUPER_ADMIN role permissions
         if (targetRole.getCode() == RoleCode.SUPER_ADMIN && !actor.hasRole(RoleCode.SUPER_ADMIN.name())) {
@@ -83,7 +81,8 @@ public class RolePermissionService {
     }
 
     private static RolePermissionsResponse toRolePermissionsResponse(Role role) {
-        List<String> sortedPermissions = role.getPermissionCodes().stream().sorted().toList();
+        List<String> sortedPermissions =
+                role.getPermissionCodes().stream().sorted().toList();
         return new RolePermissionsResponse(
                 role.getId(), role.getCode().name(), role.getLabel(), role.getPriority(), sortedPermissions);
     }

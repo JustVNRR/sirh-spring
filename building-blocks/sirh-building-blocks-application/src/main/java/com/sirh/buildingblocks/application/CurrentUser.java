@@ -3,12 +3,7 @@ package com.sirh.buildingblocks.application;
 import java.util.Set;
 import java.util.UUID;
 
-public record CurrentUser(
-        UUID userId,
-        UUID employeeId,
-        String email,
-        Set<String> roles,
-        Set<String> permissions) {
+public record CurrentUser(UUID userId, UUID employeeId, String email, Set<String> roles, Set<String> permissions) {
 
     public CurrentUser {
         roles = roles == null ? Set.of() : Set.copyOf(roles);

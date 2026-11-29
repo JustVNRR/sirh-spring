@@ -23,11 +23,11 @@ class OrganizationIT extends AbstractIntegrationTest {
     void departmentsCompaniesLocationsAndContractTypesLifecycle() throws Exception {
         String adminJwt = loginAccessToken("admin.rh@nova-conseil.fr", "SirhDemo123!");
 
-        // 1. Departments (8 fixed entries sorted by displayOrder)
-        mockMvc.perform(get("/api/v1/departments").header("Authorization", "Bearer " + adminJwt))
+        // 1. Departments (9 fixed entries)
+        mockMvc.perform(get("/api/v1/referentials/departments").header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(8))
-                .andExpect(jsonPath("$[0].code").value("DIRECTION"));
+                .andExpect(jsonPath("$.length()").value(9))
+                .andExpect(jsonPath("$[0].code").value("DEPT_HR"));
 
         // 2. Companies: invalid SIRET -> 400
         mockMvc.perform(post("/api/v1/companies")
@@ -39,13 +39,13 @@ class OrganizationIT extends AbstractIntegrationTest {
                                 "country", "France"))))
                 .andExpect(status().isBadRequest());
 
-        // Valid SIRET (La Poste 35600000000048) -> 201 with default Syntec
+        // Valid Luhn SIRET -> 201 with default Syntec
         MvcResult companyRes = mockMvc.perform(post("/api/v1/companies")
                         .header("Authorization", "Bearer " + adminJwt)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "name", "Atelier Lyon",
-                                "siret", "35600000000048",
+                                "siret", "55210055400013",
                                 "city", "Lyon",
                                 "country", "France"))))
                 .andExpect(status().isCreated())
@@ -62,7 +62,7 @@ class OrganizationIT extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "name", "Atelier Lyon Renamed",
-                                "siret", "35600000000048",
+                                "siret", "55210055400013",
                                 "collectiveAgreement", "Syntec",
                                 "country", "France",
                                 "rowVersion", "999"))))
@@ -90,7 +90,7 @@ class OrganizationIT extends AbstractIntegrationTest {
                                 "name", "Agence Bordeaux",
                                 "city", "Bordeaux",
                                 "country", "France",
-                                "color", "#2563EB",
+                                "colorCode", "#2563EB",
                                 "published", false))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.published").value(false))
@@ -98,11 +98,24 @@ class OrganizationIT extends AbstractIntegrationTest {
         JsonNode locNode = objectMapper.readTree(locRes.getResponse().getContentAsString());
         String locId = locNode.get("id").asText();
 
-        mockMvc.perform(patch("/api/v1/locations/" + locId + "/publish")
+        mockMvc.perform(put("/api/v1/locations/" + locId)
                         .header("Authorization", "Bearer " + adminJwt)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(
-                                Map.of("published", true, "rowVersion", locNode.get("rowVersion").asText()))))
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "companyId",
+                                DEMO_COMPANY_ID,
+                                "name",
+                                "Agence Bordeaux",
+                                "city",
+                                "Bordeaux",
+                                "country",
+                                "France",
+                                "colorCode",
+                                "#2563EB",
+                                "published",
+                                true,
+                                "rowVersion",
+                                locNode.get("rowVersion").asText()))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.published").value(true));
 
@@ -113,9 +126,11 @@ class OrganizationIT extends AbstractIntegrationTest {
         MvcResult typesRes = mockMvc.perform(
                         get("/api/v1/contract-types").header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$.items.length()").value(4))
                 .andReturn();
-        JsonNode typesArray = objectMapper.readTree(typesRes.getResponse().getContentAsString());
+        JsonNode typesArray = objectMapper
+                .readTree(typesRes.getResponse().getContentAsString())
+                .get("items");
         String cdiId = null;
         for (JsonNode t : typesArray) {
             if ("CDI".equals(t.get("code").asText())) {
@@ -134,10 +149,12 @@ class OrganizationIT extends AbstractIntegrationTest {
                                 "code", "STAGE",
                                 "label", "Convention de Stage"))))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.system").value(false))
+                .andExpect(jsonPath("$.isSystem").value(false))
                 .andReturn();
-        String stageId =
-                objectMapper.readTree(customTypeRes.getResponse().getContentAsString()).get("id").asText();
+        String stageId = objectMapper
+                .readTree(customTypeRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
         mockMvc.perform(delete("/api/v1/contract-types/" + stageId).header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isNoContent());

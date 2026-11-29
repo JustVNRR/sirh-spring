@@ -17,6 +17,5 @@ public final class RbacDtos {
     public record RolePermissionsResponse(
             UUID roleId, String roleCode, String roleLabel, int priority, List<String> permissions) {}
 
-    public record UpdateRolePermissionsRequest(
-            @NotNull Set<@NotBlank String> permissions) {}
+    public record UpdateRolePermissionsRequest(@NotNull Set<@NotBlank String> permissions) {}
 }

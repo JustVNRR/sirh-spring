@@ -91,8 +91,8 @@ class HumanResourcesServicesTest {
 
         EmployeeService service = new EmployeeService(empRepo, posRepo, orgLookup, identity);
 
-        CurrentUser managerUser =
-                new CurrentUser(UUID.randomUUID(), managerId, "mgr@nova.fr", Set.of("MANAGER"), Set.of("employees:read:team"));
+        CurrentUser managerUser = new CurrentUser(
+                UUID.randomUUID(), managerId, "mgr@nova.fr", Set.of("MANAGER"), Set.of("employees:read:team"));
         EmployeeDetailResponse managerView = service.getById(empId, managerUser);
         assertThat(managerView.nationalId()).isNull();
         assertThat(managerView.personalEmail()).isNull();
@@ -100,14 +100,18 @@ class HumanResourcesServicesTest {
         assertThat(managerView.address()).isNull();
         assertThat(managerView.professionalEmail()).isEqualTo("cdubois@nova-conseil.fr");
 
-        CurrentUser hrUser =
-                new CurrentUser(UUID.randomUUID(), UUID.randomUUID(), "hr@nova.fr", Set.of("HR"), Set.of("employees:read:all"));
+        CurrentUser hrUser = new CurrentUser(
+                UUID.randomUUID(), UUID.randomUUID(), "hr@nova.fr", Set.of("HR"), Set.of("employees:read:all"));
         EmployeeDetailResponse hrView = service.getById(empId, hrUser);
         assertThat(hrView.nationalId()).isEqualTo("295027500011122");
         assertThat(hrView.personalEmail()).isEqualTo("camille@perso.fr");
 
-        CurrentUser outsider =
-                new CurrentUser(UUID.randomUUID(), UUID.randomUUID(), "other@nova.fr", Set.of("EMPLOYEE"), Set.of("employees:read:self"));
+        CurrentUser outsider = new CurrentUser(
+                UUID.randomUUID(),
+                UUID.randomUUID(),
+                "other@nova.fr",
+                Set.of("EMPLOYEE"),
+                Set.of("employees:read:self"));
         assertThatThrownBy(() -> service.getById(empId, outsider))
                 .isInstanceOf(DomainException.class)
                 .extracting(ex -> ((DomainException) ex).getError().type())
@@ -126,8 +130,10 @@ class HumanResourcesServicesTest {
                 .thenReturn(Optional.of(new OrganizationLookup.CompanySummary(
                         companyId, "Nova Conseil", "nova-conseil", "73282932000074", "Syntec", true)));
         when(empRepo.existsBySlug("camille-dubois")).thenReturn(false);
-        when(empRepo.existsByProfessionalEmailIgnoreCase("cdubois@nova-conseil.fr")).thenReturn(true);
-        when(empRepo.existsByProfessionalEmailIgnoreCase("cdubois2@nova-conseil.fr")).thenReturn(false);
+        when(empRepo.existsByProfessionalEmailIgnoreCase("cdubois@nova-conseil.fr"))
+                .thenReturn(true);
+        when(empRepo.existsByProfessionalEmailIgnoreCase("cdubois2@nova-conseil.fr"))
+                .thenReturn(false);
         when(identity.emailExists("cdubois2@nova-conseil.fr")).thenReturn(false);
         when(identity.createUserAccount(any(), eq("cdubois2@nova-conseil.fr"), any(), any(), any()))
                 .thenReturn(new IdentityUserProvisioningService.ProvisionedUser(
@@ -135,8 +141,8 @@ class HumanResourcesServicesTest {
         when(empRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         EmployeeService service = new EmployeeService(empRepo, posRepo, orgLookup, identity);
-        CurrentUser hrUser =
-                new CurrentUser(UUID.randomUUID(), UUID.randomUUID(), "hr@nova.fr", Set.of("HR"), Set.of("employees:write"));
+        CurrentUser hrUser = new CurrentUser(
+                UUID.randomUUID(), UUID.randomUUID(), "hr@nova.fr", Set.of("HR"), Set.of("employees:write"));
 
         EmployeeDetailResponse created = service.create(
                 new CreateEmployeeRequest(

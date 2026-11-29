@@ -34,33 +34,33 @@ public class NotificationEndpoint {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
         return service.listMine(
-                currentUserProvider.getRequiredCurrentUser(), isRead, category, PagedRequest.of(page, pageSize));
+                currentUserProvider.requireCurrentUser(), isRead, category, PagedRequest.of(page, pageSize));
     }
 
     @GetMapping("/unread-count")
     @PreAuthorize("hasAuthority('notifications:read:self')")
     public UnreadCountResponse unreadCount() {
-        return service.countUnread(currentUserProvider.getRequiredCurrentUser());
+        return service.countUnread(currentUserProvider.requireCurrentUser());
     }
 
     @PatchMapping("/{id}/read")
     @PreAuthorize("hasAuthority('notifications:write:self')")
     public ResponseEntity<Void> markAsRead(@PathVariable UUID id) {
-        service.markAsRead(currentUserProvider.getRequiredCurrentUser(), id);
+        service.markAsRead(currentUserProvider.requireCurrentUser(), id);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/read-all")
     @PreAuthorize("hasAuthority('notifications:write:self')")
     public ResponseEntity<Void> markAllAsRead() {
-        service.markAllAsRead(currentUserProvider.getRequiredCurrentUser());
+        service.markAllAsRead(currentUserProvider.requireCurrentUser());
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('notifications:write:self')")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        service.delete(currentUserProvider.getRequiredCurrentUser(), id);
+        service.delete(currentUserProvider.requireCurrentUser(), id);
         return ResponseEntity.noContent().build();
     }
 }

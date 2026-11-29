@@ -34,8 +34,7 @@ public class JpaOnboardingQuizRepositoryAdapter implements OnboardingQuizReposit
 
     @Override
     public OnboardingQuiz save(OnboardingQuiz quiz) {
-        OnboardingQuizJpaEntity entity =
-                springRepo.findById(quiz.getId()).orElseGet(OnboardingQuizJpaEntity::new);
+        OnboardingQuizJpaEntity entity = springRepo.findById(quiz.getId()).orElseGet(OnboardingQuizJpaEntity::new);
         entity.setId(quiz.getId());
         entity.setCompanyId(quiz.getCompanyId());
         entity.setTitle(quiz.getTitle());
@@ -83,8 +82,8 @@ public class JpaOnboardingQuizRepositoryAdapter implements OnboardingQuizReposit
                         qe.getExplanation(),
                         qe.getDisplayOrder(),
                         qe.getChoices().stream()
-                                .map(ce -> new QuizChoice(
-                                        ce.getId(), ce.getLabel(), ce.isCorrect(), ce.getDisplayOrder()))
+                                .map(ce ->
+                                        new QuizChoice(ce.getId(), ce.getLabel(), ce.isCorrect(), ce.getDisplayOrder()))
                                 .toList()))
                 .toList();
         return OnboardingQuiz.reconstitute(

@@ -12,7 +12,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "onboarding_quiz_choices", schema = "sirh_internal_life")
+@Table(name = "onboarding_quiz_choices", catalog = "sirh_internal_life")
 public class QuizChoiceJpaEntity {
 
     @Id

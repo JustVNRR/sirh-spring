@@ -38,8 +38,7 @@ public class HumanResourcesModuleConfiguration {
     }
 
     @Bean
-    public EmergencyContactRepository emergencyContactRepository(
-            SpringDataEmergencyContactRepository jpaRepository) {
+    public EmergencyContactRepository emergencyContactRepository(SpringDataEmergencyContactRepository jpaRepository) {
         return new JpaEmergencyContactRepositoryAdapter(jpaRepository);
     }
 
@@ -49,8 +48,7 @@ public class HumanResourcesModuleConfiguration {
     }
 
     @Bean
-    public EmployeeDocumentRepository employeeDocumentRepository(
-            SpringDataEmployeeDocumentRepository jpaRepository) {
+    public EmployeeDocumentRepository employeeDocumentRepository(SpringDataEmployeeDocumentRepository jpaRepository) {
         return new JpaEmployeeDocumentRepositoryAdapter(jpaRepository);
     }
 

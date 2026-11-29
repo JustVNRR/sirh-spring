@@ -16,8 +16,8 @@ sirh-api/src/main/resources/application-dev.yml
 .env.local
 
 # Local storage & logs
-storage/
-logs/
+/storage/
+/logs/
 *.log
 
 # IDEs

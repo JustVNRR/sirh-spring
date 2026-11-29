@@ -2,12 +2,7 @@ package com.sirh.buildingblocks.application;
 
 import java.util.List;
 
-public record PagedResult<T>(
-        List<T> items,
-        int page,
-        int pageSize,
-        long totalCount,
-        int totalPages) {
+public record PagedResult<T>(List<T> items, int page, int pageSize, long totalCount, int totalPages) {
 
     public PagedResult {
         items = items == null ? List.of() : List.copyOf(items);

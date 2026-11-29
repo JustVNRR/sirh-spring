@@ -47,7 +47,8 @@ public class OrganizationLookupUseCase implements OrganizationLookup {
     public Optional<ContractTypeSummary> findContractTypeById(UUID contractTypeId) {
         return contractTypeRepository
                 .findById(contractTypeId)
-                .map(ct -> new ContractTypeSummary(ct.getId(), ct.getCode(), ct.getLabel(), ct.isSystem(), ct.isActive()));
+                .map(ct ->
+                        new ContractTypeSummary(ct.getId(), ct.getCode(), ct.getLabel(), ct.isSystem(), ct.isActive()));
     }
 
     @Override
@@ -55,6 +56,7 @@ public class OrganizationLookupUseCase implements OrganizationLookup {
     public Optional<ContractTypeSummary> findContractTypeByCode(String code) {
         return contractTypeRepository
                 .findByCode(ContractType.normalizeCode(code))
-                .map(ct -> new ContractTypeSummary(ct.getId(), ct.getCode(), ct.getLabel(), ct.isSystem(), ct.isActive()));
+                .map(ct ->
+                        new ContractTypeSummary(ct.getId(), ct.getCode(), ct.getLabel(), ct.isSystem(), ct.isActive()));
     }
 }

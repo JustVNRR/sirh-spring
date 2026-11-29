@@ -23,7 +23,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/v1/common-documents")
-@Tag(name = "Common Documents & Welcome Kits", description = "Company intranet documents, welcome kits, and CSE publications")
+@Tag(
+        name = "Common Documents & Welcome Kits",
+        description = "Company intranet documents, welcome kits, and CSE publications")
 public class CommonDocumentEndpoint {
 
     private final CommonDocumentService service;
@@ -46,13 +48,7 @@ public class CommonDocumentEndpoint {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
         return service.list(
-                companyId,
-                category,
-                isWelcomeKit,
-                contractTypeId,
-                archived,
-                search,
-                PagedRequest.of(page, pageSize));
+                companyId, category, isWelcomeKit, contractTypeId, archived, search, PagedRequest.of(page, pageSize));
     }
 
     @GetMapping("/{id}")
@@ -88,7 +84,7 @@ public class CommonDocumentEndpoint {
         byte[] bytes = file != null ? file.getBytes() : null;
         String fileName = file != null ? file.getOriginalFilename() : null;
         CommonDocumentResponse created = service.create(
-                currentUserProvider.getRequiredCurrentUser(),
+                currentUserProvider.requireCurrentUser(),
                 companyId,
                 contractTypeId,
                 category,
@@ -116,7 +112,7 @@ public class CommonDocumentEndpoint {
         byte[] bytes = (file != null && !file.isEmpty()) ? file.getBytes() : null;
         String fileName = (file != null && !file.isEmpty()) ? file.getOriginalFilename() : null;
         return service.update(
-                currentUserProvider.getRequiredCurrentUser(),
+                currentUserProvider.requireCurrentUser(),
                 id,
                 companyId,
                 contractTypeId,
@@ -132,14 +128,14 @@ public class CommonDocumentEndpoint {
     @PatchMapping("/{id}/archive")
     @PreAuthorize("hasAnyAuthority('common-docs:write', 'common-docs:write:cse', 'welcome-kits:write')")
     public ResponseEntity<Void> archive(@PathVariable UUID id, @RequestBody ArchiveCommonDocumentRequest request) {
-        service.setArchived(currentUserProvider.getRequiredCurrentUser(), id, request.archived());
+        service.setArchived(currentUserProvider.requireCurrentUser(), id, request.archived());
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('common-docs:write', 'common-docs:write:cse', 'welcome-kits:write')")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        service.delete(currentUserProvider.getRequiredCurrentUser(), id);
+        service.delete(currentUserProvider.requireCurrentUser(), id);
         return ResponseEntity.noContent().build();
     }
 }

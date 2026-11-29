@@ -1,6 +1,7 @@
 package com.sirh.integration;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
@@ -117,7 +119,8 @@ class SecurityAuditEndpointsIT extends AbstractIntegrationTest {
                                 "country", "France"))))
                 .andExpect(status().isForbidden());
 
-        // 3. Human Resources: Employee cannot read another employee's profile or emergency contacts; Manager cannot read non-subordinate
+        // 3. Human Resources: Employee cannot read another employee's profile or emergency contacts; Manager cannot
+        // read non-subordinate
         mockMvc.perform(get("/api/v1/employees/" + MANAGER_EMPLOYEE_ID)
                         .header("Authorization", "Bearer " + employeeJwt))
                 .andExpect(status().isForbidden());
@@ -127,18 +130,28 @@ class SecurityAuditEndpointsIT extends AbstractIntegrationTest {
         mockMvc.perform(get("/api/v1/employees/" + ADMIN_EMPLOYEE_ID).header("Authorization", "Bearer " + managerJwt))
                 .andExpect(status().isForbidden());
 
-        // 4. Contracts: Employee cannot create contract model; Manager cannot access subordinate contract endpoint if present or write contracts
+        // 4. Contracts: Employee cannot create contract model; Manager cannot access subordinate contract endpoint if
+        // present or write contracts
         mockMvc.perform(post("/api/v1/contract-models")
                         .header("Authorization", "Bearer " + employeeJwt)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
-                                "companyId", DEMO_COMPANY_ID,
-                                "name", "Blocked",
-                                "templateContent", "# Contract"))))
+                                "companyId",
+                                DEMO_COMPANY_ID,
+                                "contractTypeId",
+                                UUID.randomUUID().toString(),
+                                "name",
+                                "Blocked",
+                                "templateContent",
+                                "# Contract"))))
                 .andExpect(status().isForbidden());
 
         // 5. Health: Employee cannot schedule a medical visit; Manager cannot read medical visits of others
-        mockMvc.perform(post("/api/v1/medical-visits").header("Authorization", "Bearer " + employeeJwt))
+        mockMvc.perform(multipart("/api/v1/medical-visits")
+                        .param("employeeId", MANAGER_EMPLOYEE_ID)
+                        .param("visitType", "PERIODIC")
+                        .param("scheduledAtUtc", "2026-12-10T09:00:00Z")
+                        .header("Authorization", "Bearer " + employeeJwt))
                 .andExpect(status().isForbidden());
 
         // 6. Internal Life & Quizzes: Employee cannot add staff representative or create quiz
@@ -156,10 +169,8 @@ class SecurityAuditEndpointsIT extends AbstractIntegrationTest {
         mockMvc.perform(post("/api/v1/onboarding-quizzes")
                         .header("Authorization", "Bearer " + employeeJwt)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of(
-                                "title", "Blocked Quiz",
-                                "passingScorePercent", 80,
-                                "questions", List.of()))))
+                        .content(objectMapper.writeValueAsString(
+                                Map.of("title", "Blocked Quiz", "passingScorePercent", 80, "questions", List.of()))))
                 .andExpect(status().isForbidden());
     }
 
@@ -168,9 +179,12 @@ class SecurityAuditEndpointsIT extends AbstractIntegrationTest {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.info.version").value("1.0.0"))
-                .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.type").value("http"))
-                .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
-                .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.bearerFormat").value("JWT"))
+                .andExpect(
+                        jsonPath("$.components.securitySchemes.bearerAuth.type").value("http"))
+                .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme")
+                        .value("bearer"))
+                .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.bearerFormat")
+                        .value("JWT"))
                 .andExpect(jsonPath("$.security[0].bearerAuth").isArray());
     }
 }

@@ -20,12 +20,7 @@ public abstract class AuditableEntity extends BaseEntity {
     }
 
     protected AuditableEntity(
-            UUID id,
-            Instant createdAtUtc,
-            String createdBy,
-            Instant updatedAtUtc,
-            String updatedBy,
-            long version) {
+            UUID id, Instant createdAtUtc, String createdBy, Instant updatedAtUtc, String updatedBy, long version) {
         super(id);
         this.createdAtUtc = createdAtUtc;
         this.createdBy = createdBy;

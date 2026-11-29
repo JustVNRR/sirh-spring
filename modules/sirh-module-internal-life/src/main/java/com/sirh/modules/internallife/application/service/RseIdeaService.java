@@ -75,8 +75,7 @@ public class RseIdeaService {
         List<RseIdeaResponse> items = source.stream()
                 .filter(i -> locationId == null || locationId.equals(i.getLocationId()))
                 .filter(i -> status == null || status == i.getStatus())
-                .sorted(Comparator.comparing(
-                                RseIdea::getCreatedAtUtc, Comparator.nullsLast(Comparator.naturalOrder()))
+                .sorted(Comparator.comparing(RseIdea::getCreatedAtUtc, Comparator.nullsLast(Comparator.naturalOrder()))
                         .reversed())
                 .map(RseIdeaService::toResponse)
                 .toList();
@@ -153,7 +152,8 @@ public class RseIdeaService {
             if (idea.getAttachment() != null) {
                 oldKey = idea.getAttachment().storageKey();
             }
-            idea.replaceAttachment(storeEncryptedAttachment(actor.employeeId(), attachmentFileName, newAttachmentBytes));
+            idea.replaceAttachment(
+                    storeEncryptedAttachment(actor.employeeId(), attachmentFileName, newAttachmentBytes));
         }
 
         RseIdea saved = repository.save(idea);
@@ -205,7 +205,8 @@ public class RseIdeaService {
     }
 
     private void validateLocation(UUID locationId) {
-        if (locationId != null && organizationLookup.findLocationById(locationId).isEmpty()) {
+        if (locationId != null
+                && organizationLookup.findLocationById(locationId).isEmpty()) {
             throw new DomainException(InternalLifeErrors.locationNotFound());
         }
     }

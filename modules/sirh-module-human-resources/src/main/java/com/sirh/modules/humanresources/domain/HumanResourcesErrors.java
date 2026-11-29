@@ -33,8 +33,7 @@ public final class HumanResourcesErrors {
     }
 
     public static DomainError selfManagerNotAllowed() {
-        return DomainError.validation(
-                "HR_SELF_MANAGER_NOT_ALLOWED", "An employee cannot be their own direct manager.");
+        return DomainError.validation("HR_SELF_MANAGER_NOT_ALLOWED", "An employee cannot be their own direct manager.");
     }
 
     public static DomainError invalidPositionDates() {

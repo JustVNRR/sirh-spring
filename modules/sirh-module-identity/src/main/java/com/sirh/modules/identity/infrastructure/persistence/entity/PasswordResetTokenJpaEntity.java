@@ -10,7 +10,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "password_reset_tokens", schema = "sirh_identity")
+@Table(name = "password_reset_tokens", catalog = "sirh_identity")
 public class PasswordResetTokenJpaEntity {
 
     @Id

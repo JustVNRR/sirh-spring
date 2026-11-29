@@ -17,7 +17,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "users", schema = "sirh_identity")
+@Table(name = "users", catalog = "sirh_identity")
 public class UserJpaEntity extends BaseAuditableJpaEntity {
 
     @Id
@@ -45,10 +45,7 @@ public class UserJpaEntity extends BaseAuditableJpaEntity {
     private Instant lockoutEndUtc;
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(
-            name = "user_roles",
-            schema = "sirh_identity",
-            joinColumns = @JoinColumn(name = "user_id"))
+    @CollectionTable(name = "user_roles", catalog = "sirh_identity", joinColumns = @JoinColumn(name = "user_id"))
     @Column(name = "role_code", nullable = false, length = 50)
     private Set<String> roleCodes = new HashSet<>();
 

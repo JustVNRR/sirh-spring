@@ -29,18 +29,14 @@ public final class EmployeeDocument extends AuditableEntity {
             Instant expiryReminder7SentAt) {
         public RqthCertificateDetails {
             Objects.requireNonNull(expiryDate, "RQTH expiryDate must not be null");
-            workplaceAccommodation =
-                    (workplaceAccommodation == null || workplaceAccommodation.isBlank())
-                            ? null
-                            : workplaceAccommodation.trim();
+            workplaceAccommodation = (workplaceAccommodation == null || workplaceAccommodation.isBlank())
+                    ? null
+                    : workplaceAccommodation.trim();
         }
     }
 
     public record ResidentPermitDetails(
-            String permitNumber,
-            LocalDate expiryDate,
-            Instant expiryReminder30SentAt,
-            Instant expiryReminder7SentAt) {
+            String permitNumber, LocalDate expiryDate, Instant expiryReminder30SentAt, Instant expiryReminder7SentAt) {
         public ResidentPermitDetails {
             if (permitNumber == null || permitNumber.isBlank()) {
                 throw new IllegalArgumentException("Resident permit number must not be blank");

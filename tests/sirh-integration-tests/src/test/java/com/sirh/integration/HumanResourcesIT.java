@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -76,11 +75,13 @@ class HumanResourcesIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.professionalEmail").value("lbernard@nova-conseil.fr"))
                 .andExpect(jsonPath("$.nationalId").value(plainNationalId))
                 .andReturn();
-        String lucasId = objectMapper.readTree(empRes.getResponse().getContentAsString()).get("id").asText();
+        String lucasId = objectMapper
+                .readTree(empRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
         // Verify AES-256-GCM ciphertext stored in MariaDB (not plaintext)
-        String rawNationalIdInDb = querySingleColumn(
-                "SELECT national_id FROM sirh_hr.employees WHERE id = ?", lucasId);
+        String rawNationalIdInDb = querySingleColumn("SELECT national_id FROM sirh_hr.employees WHERE id = ?", lucasId);
         assertThat(rawNationalIdInDb).isNotBlank().isNotEqualTo(plainNationalId);
 
         // Deactivate Lucas -> login fails; Activate -> login succeeds
@@ -109,10 +110,13 @@ class HumanResourcesIT extends AbstractIntegrationTest {
                                 "phoneNumber", "+33699887766"))))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String c1Id = objectMapper.readTree(c1.getResponse().getContentAsString()).get("id").asText();
+        String c1Id = objectMapper
+                .readTree(c1.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
-        String rawPhoneInDb = querySingleColumn(
-                "SELECT phone_number FROM sirh_hr.emergency_contacts WHERE id = ?", c1Id);
+        String rawPhoneInDb =
+                querySingleColumn("SELECT phone_number FROM sirh_hr.emergency_contacts WHERE id = ?", c1Id);
         assertThat(rawPhoneInDb).isNotBlank().isNotEqualTo("+33699887766");
 
         MvcResult c2 = mockMvc.perform(post("/api/v1/employees/" + DEMO_EMPLOYEE_ID + "/emergency-contacts")
@@ -125,7 +129,10 @@ class HumanResourcesIT extends AbstractIntegrationTest {
                                 "phoneNumber", "+33611223344"))))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String c2Id = objectMapper.readTree(c2.getResponse().getContentAsString()).get("id").asText();
+        String c2Id = objectMapper
+                .readTree(c2.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
         mockMvc.perform(post("/api/v1/employees/" + DEMO_EMPLOYEE_ID + "/emergency-contacts")
                         .header("Authorization", "Bearer " + employeeJwt)
@@ -147,7 +154,12 @@ class HumanResourcesIT extends AbstractIntegrationTest {
                         get("/api/v1/contract-types").header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isOk())
                 .andReturn();
-        String cdiId = objectMapper.readTree(typesRes.getResponse().getContentAsString()).get(0).get("id").asText();
+        String cdiId = objectMapper
+                .readTree(typesRes.getResponse().getContentAsString())
+                .get("items")
+                .get(0)
+                .get("id")
+                .asText();
 
         MvcResult posRes = mockMvc.perform(post("/api/v1/positions")
                         .header("Authorization", "Bearer " + adminJwt)
@@ -165,7 +177,10 @@ class HumanResourcesIT extends AbstractIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.jobTitle").value("Ingénieur QA"))
                 .andReturn();
-        String posId = objectMapper.readTree(posRes.getResponse().getContentAsString()).get("id").asText();
+        String posId = objectMapper
+                .readTree(posRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
         mockMvc.perform(get("/api/v1/employees/" + lucasId + "/positions")
                         .header("Authorization", "Bearer " + managerJwt))

@@ -18,9 +18,7 @@ public record PagedRequest(int page, int pageSize) {
     }
 
     public static PagedRequest of(Integer page, Integer pageSize) {
-        return new PagedRequest(
-                page == null ? DEFAULT_PAGE : page,
-                pageSize == null ? DEFAULT_PAGE_SIZE : pageSize);
+        return new PagedRequest(page == null ? DEFAULT_PAGE : page, pageSize == null ? DEFAULT_PAGE_SIZE : pageSize);
     }
 
     public int zeroBasedPage() {

@@ -109,7 +109,8 @@ public class EmployeeService {
         int total = filtered.size();
         int fromIndex = Math.min(pagedRequest.zeroBasedPage() * pagedRequest.pageSize(), total);
         int toIndex = Math.min(fromIndex + pagedRequest.pageSize(), total);
-        return PagedResult.of(filtered.subList(fromIndex, toIndex), pagedRequest.page(), pagedRequest.pageSize(), total);
+        return PagedResult.of(
+                filtered.subList(fromIndex, toIndex), pagedRequest.page(), pagedRequest.pageSize(), total);
     }
 
     @Transactional(readOnly = true)
@@ -118,7 +119,8 @@ public class EmployeeService {
                 .findById(employeeId)
                 .orElseThrow(() -> new DomainException(HumanResourcesErrors.employeeNotFound(employeeId)));
 
-        boolean isSelf = currentUser.employeeId() != null && currentUser.employeeId().equals(employeeId);
+        boolean isSelf =
+                currentUser.employeeId() != null && currentUser.employeeId().equals(employeeId);
         boolean canReadAll = currentUser.hasPermission("employees:read:all");
         boolean canReadSelf = isSelf && currentUser.hasPermission("employees:read:self");
         boolean isDirectManager = !canReadAll
@@ -132,8 +134,9 @@ public class EmployeeService {
 
         boolean includeSensitivePii = canReadAll || canReadSelf;
         Set<String> roles = identityProvisioning.getRoleCodesByUserId(employee.getUserId());
-        Position activePosition =
-                positionRepository.findActiveByEmployeeIdOn(employeeId, LocalDate.now()).orElse(null);
+        Position activePosition = positionRepository
+                .findActiveByEmployeeIdOn(employeeId, LocalDate.now())
+                .orElse(null);
 
         return toDetailResponse(employee, roles, activePosition, includeSensitivePii);
     }
@@ -150,11 +153,7 @@ public class EmployeeService {
                 generateUniqueProfessionalEmail(request.firstName(), request.lastName(), company.slug());
 
         IdentityUserProvisioningService.ProvisionedUser provisioned = identityProvisioning.createUserAccount(
-                newEmployeeId,
-                professionalEmail,
-                request.initialPassword(),
-                request.roles(),
-                currentUser.roles());
+                newEmployeeId, professionalEmail, request.initialPassword(), request.roles(), currentUser.roles());
 
         Employee employee = Employee.create(
                 newEmployeeId,
@@ -202,8 +201,9 @@ public class EmployeeService {
 
         Employee saved = employeeRepository.save(employee);
         Set<String> updatedRoles = identityProvisioning.getRoleCodesByUserId(saved.getUserId());
-        Position activePosition =
-                positionRepository.findActiveByEmployeeIdOn(employeeId, LocalDate.now()).orElse(null);
+        Position activePosition = positionRepository
+                .findActiveByEmployeeIdOn(employeeId, LocalDate.now())
+                .orElse(null);
 
         return toDetailResponse(saved, updatedRoles, activePosition, true);
     }
@@ -262,11 +262,7 @@ public class EmployeeService {
     }
 
     private boolean matchesPositionFilters(
-            Position activePos,
-            String jobFilter,
-            UUID managerId,
-            String deptFilter,
-            Boolean inPosition) {
+            Position activePos, String jobFilter, UUID managerId, String deptFilter, Boolean inPosition) {
         if (inPosition != null) {
             boolean hasPosition = activePos != null;
             if (hasPosition != inPosition) {

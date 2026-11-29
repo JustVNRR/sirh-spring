@@ -8,8 +8,7 @@ public interface CurrentUserProvider {
 
     default CurrentUser requireCurrentUser() {
         return getCurrentUser()
-                .orElseThrow(() -> new DomainException(
-                        com.sirh.buildingblocks.domain.DomainError.unauthorized(
-                                "auth.unauthenticated", "Authentication is required to access this resource.")));
+                .orElseThrow(() -> new DomainException(com.sirh.buildingblocks.domain.DomainError.unauthorized(
+                        "auth.unauthenticated", "Authentication is required to access this resource.")));
     }
 }

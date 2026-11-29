@@ -55,8 +55,7 @@ public class OrganizationModuleConfiguration {
 
     @Bean
     public ContractTypeService contractTypeService(
-            ContractTypeRepository contractTypeRepository,
-            List<ContractTypeReferenceChecker> referenceCheckers) {
+            ContractTypeRepository contractTypeRepository, List<ContractTypeReferenceChecker> referenceCheckers) {
         return new ContractTypeService(contractTypeRepository, referenceCheckers);
     }
 
@@ -74,6 +73,7 @@ public class OrganizationModuleConfiguration {
             CompanyRepository companyRepository,
             LocationRepository locationRepository,
             OrganizationSeedProperties seedProperties) {
-        return new OrganizationDataSeeder(contractTypeRepository, companyRepository, locationRepository, seedProperties);
+        return new OrganizationDataSeeder(
+                contractTypeRepository, companyRepository, locationRepository, seedProperties);
     }
 }

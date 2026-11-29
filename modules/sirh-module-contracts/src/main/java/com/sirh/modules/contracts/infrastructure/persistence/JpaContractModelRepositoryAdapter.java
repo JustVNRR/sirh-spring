@@ -34,8 +34,7 @@ public class JpaContractModelRepositoryAdapter implements ContractModelRepositor
 
     @Override
     public ContractModel save(ContractModel model) {
-        ContractModelJpaEntity entity =
-                springRepo.findById(model.getId()).orElseGet(ContractModelJpaEntity::new);
+        ContractModelJpaEntity entity = springRepo.findById(model.getId()).orElseGet(ContractModelJpaEntity::new);
         entity.setId(model.getId());
         entity.setCompanyId(model.getCompanyId());
         entity.setContractTypeId(model.getContractTypeId());

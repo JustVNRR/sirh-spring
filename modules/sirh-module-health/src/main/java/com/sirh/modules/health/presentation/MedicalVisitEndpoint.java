@@ -46,7 +46,7 @@ public class MedicalVisitEndpoint {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
         return service.list(
-                currentUserProvider.getRequiredCurrentUser(),
+                currentUserProvider.requireCurrentUser(),
                 employeeId,
                 visitType,
                 fromDate,
@@ -58,19 +58,19 @@ public class MedicalVisitEndpoint {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('medical-visits:read:all', 'medical-visits:read:self')")
     public MedicalVisitResponse getById(@PathVariable UUID id) {
-        return service.getById(currentUserProvider.getRequiredCurrentUser(), id);
+        return service.getById(currentUserProvider.requireCurrentUser(), id);
     }
 
     @GetMapping("/{id}/convocation-file")
     @PreAuthorize("hasAnyAuthority('medical-visits:read:all', 'medical-visits:read:self')")
     public ResponseEntity<byte[]> downloadConvocation(@PathVariable UUID id) {
-        return toFileResponse(service.downloadConvocation(currentUserProvider.getRequiredCurrentUser(), id));
+        return toFileResponse(service.downloadConvocation(currentUserProvider.requireCurrentUser(), id));
     }
 
     @GetMapping("/{id}/report-file")
     @PreAuthorize("hasAnyAuthority('medical-visits:read:all', 'medical-visits:read:self')")
     public ResponseEntity<byte[]> downloadReport(@PathVariable UUID id) {
-        return toFileResponse(service.downloadReport(currentUserProvider.getRequiredCurrentUser(), id));
+        return toFileResponse(service.downloadReport(currentUserProvider.requireCurrentUser(), id));
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -123,11 +123,9 @@ public class MedicalVisitEndpoint {
             @RequestPart(value = "convocationFile", required = false) MultipartFile convocationFile,
             @RequestPart(value = "reportFile", required = false) MultipartFile reportFile)
             throws IOException {
-        byte[] convBytes =
-                (convocationFile != null && !convocationFile.isEmpty()) ? convocationFile.getBytes() : null;
-        String convName = (convocationFile != null && !convocationFile.isEmpty())
-                ? convocationFile.getOriginalFilename()
-                : null;
+        byte[] convBytes = (convocationFile != null && !convocationFile.isEmpty()) ? convocationFile.getBytes() : null;
+        String convName =
+                (convocationFile != null && !convocationFile.isEmpty()) ? convocationFile.getOriginalFilename() : null;
         byte[] repBytes = (reportFile != null && !reportFile.isEmpty()) ? reportFile.getBytes() : null;
         String repName = (reportFile != null && !reportFile.isEmpty()) ? reportFile.getOriginalFilename() : null;
 

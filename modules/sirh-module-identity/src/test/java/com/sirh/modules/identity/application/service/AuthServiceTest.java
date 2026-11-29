@@ -72,11 +72,13 @@ class AuthServiceTest {
 
     @Test
     void shouldRejectInactiveUserWithUnauthorized() {
-        IdentityUser inactive = IdentityUser.create(UUID.randomUUID(), "inactive@nova-conseil.fr", "hash", Set.of(RoleCode.EMPLOYEE));
+        IdentityUser inactive =
+                IdentityUser.create(UUID.randomUUID(), "inactive@nova-conseil.fr", "hash", Set.of(RoleCode.EMPLOYEE));
         inactive.deactivate();
         when(userRepository.findByEmail("inactive@nova-conseil.fr")).thenReturn(Optional.of(inactive));
 
-        assertThatThrownBy(() -> authService.login(new LoginRequest("inactive@nova-conseil.fr", "SirhDemo123!"), "127.0.0.1", "JUnit"))
+        assertThatThrownBy(() -> authService.login(
+                        new LoginRequest("inactive@nova-conseil.fr", "SirhDemo123!"), "127.0.0.1", "JUnit"))
                 .isInstanceOf(DomainException.class)
                 .extracting(e -> ((DomainException) e).getError().type())
                 .isEqualTo(ErrorType.UNAUTHORIZED);
@@ -84,18 +86,21 @@ class AuthServiceTest {
 
     @Test
     void shouldLockAccountAfterFiveConsecutiveFailedAttempts() {
-        IdentityUser user = IdentityUser.create(UUID.randomUUID(), "user@nova-conseil.fr", "hash", Set.of(RoleCode.EMPLOYEE));
+        IdentityUser user =
+                IdentityUser.create(UUID.randomUUID(), "user@nova-conseil.fr", "hash", Set.of(RoleCode.EMPLOYEE));
         when(userRepository.findByEmail("user@nova-conseil.fr")).thenReturn(Optional.of(user));
         when(passwordHasher.matches(any(), eq("hash"))).thenReturn(false);
 
         for (int i = 0; i < 4; i++) {
-            assertThatThrownBy(() -> authService.login(new LoginRequest("user@nova-conseil.fr", "WrongPass!"), "127.0.0.1", "JUnit"))
+            assertThatThrownBy(() -> authService.login(
+                            new LoginRequest("user@nova-conseil.fr", "WrongPass!"), "127.0.0.1", "JUnit"))
                     .isInstanceOf(DomainException.class)
                     .extracting(e -> ((DomainException) e).getError().type())
                     .isEqualTo(ErrorType.UNAUTHORIZED);
         }
 
-        assertThatThrownBy(() -> authService.login(new LoginRequest("user@nova-conseil.fr", "WrongPass!"), "127.0.0.1", "JUnit"))
+        assertThatThrownBy(() ->
+                        authService.login(new LoginRequest("user@nova-conseil.fr", "WrongPass!"), "127.0.0.1", "JUnit"))
                 .isInstanceOf(DomainException.class)
                 .extracting(e -> ((DomainException) e).getError().type())
                 .isEqualTo(ErrorType.LOCKED);
@@ -131,10 +136,17 @@ class AuthServiceTest {
 
     @Test
     void shouldRotateRefreshTokenWithinSameFamily() {
-        IdentityUser user = IdentityUser.create(UUID.randomUUID(), "emp@nova-conseil.fr", "hash", Set.of(RoleCode.EMPLOYEE));
+        IdentityUser user =
+                IdentityUser.create(UUID.randomUUID(), "emp@nova-conseil.fr", "hash", Set.of(RoleCode.EMPLOYEE));
         UUID familyId = UUID.randomUUID();
         RefreshToken activeToken = RefreshToken.issue(
-                user.getId(), familyId, "old-hash", FIXED_NOW.minusSeconds(60), FIXED_NOW.plus(Duration.ofDays(6)), "127.0.0.1", "JUnit");
+                user.getId(),
+                familyId,
+                "old-hash",
+                FIXED_NOW.minusSeconds(60),
+                FIXED_NOW.plus(Duration.ofDays(6)),
+                "127.0.0.1",
+                "JUnit");
 
         when(tokenHasher.sha256Hex("raw-old")).thenReturn("old-hash");
         when(refreshTokenRepository.findByTokenHash("old-hash")).thenReturn(Optional.of(activeToken));

@@ -54,8 +54,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         if (!enabled
                 || !"POST".equalsIgnoreCase(request.getMethod())
@@ -73,8 +72,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
         }
 
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
-                HttpStatus.TOO_MANY_REQUESTS,
-                "Too many authentication requests from this client. Please retry later.");
+                HttpStatus.TOO_MANY_REQUESTS, "Too many authentication requests from this client. Please retry later.");
         problem.setTitle("Too Many Requests");
         problem.setType(URI.create("https://sirh.local/problems/rate-limit-exceeded"));
         problem.setInstance(URI.create(request.getRequestURI()));

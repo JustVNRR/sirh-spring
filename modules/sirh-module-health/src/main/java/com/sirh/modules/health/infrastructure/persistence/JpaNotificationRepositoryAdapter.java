@@ -40,8 +40,7 @@ public class JpaNotificationRepositoryAdapter implements NotificationRepository 
 
     @Override
     public Notification save(Notification n) {
-        NotificationJpaEntity entity =
-                springRepo.findById(n.getId()).orElseGet(NotificationJpaEntity::new);
+        NotificationJpaEntity entity = springRepo.findById(n.getId()).orElseGet(NotificationJpaEntity::new);
         entity.setId(n.getId());
         entity.setEmployeeId(n.getEmployeeId());
         entity.setCategory(n.getCategory());

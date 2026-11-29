@@ -142,7 +142,8 @@ public class IdentityModuleConfiguration {
             RefreshTokenRepository refreshTokenRepository,
             PasswordHasher passwordHasher,
             Clock identityClock) {
-        return new IdentityUserProvisioningUseCase(userRepository, refreshTokenRepository, passwordHasher, identityClock);
+        return new IdentityUserProvisioningUseCase(
+                userRepository, refreshTokenRepository, passwordHasher, identityClock);
     }
 
     @Bean

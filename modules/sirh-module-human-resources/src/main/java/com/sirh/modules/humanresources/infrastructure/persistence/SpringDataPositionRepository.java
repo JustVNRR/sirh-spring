@@ -12,7 +12,8 @@ public interface SpringDataPositionRepository extends JpaRepository<PositionJpaE
 
     List<PositionJpaEntity> findByEmployeeIdOrderByStartAtDesc(UUID employeeId);
 
-    @Query("""
+    @Query(
+            """
             SELECT p FROM PositionJpaEntity p
             WHERE p.startAt <= :refDate
               AND (p.endAt IS NULL OR p.endAt >= :refDate)
@@ -20,7 +21,8 @@ public interface SpringDataPositionRepository extends JpaRepository<PositionJpaE
             """)
     List<PositionJpaEntity> findAllActiveOn(@Param("refDate") LocalDate refDate);
 
-    @Query("""
+    @Query(
+            """
             SELECT p FROM PositionJpaEntity p
             WHERE p.employeeId = :employeeId
               AND p.startAt <= :refDate

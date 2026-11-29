@@ -4,6 +4,8 @@
     <Match>
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
         <Or>
+            <Package name="~com\.sirh\..*\.domain.*"/>
+            <Package name="~com\.sirh\..*\.application.*"/>
             <Package name="~com\.sirh\..*\.presentation.*"/>
             <Package name="~com\.sirh\..*\.infrastructure.*"/>
             <Package name="~com\.sirh\.api\..*"/>

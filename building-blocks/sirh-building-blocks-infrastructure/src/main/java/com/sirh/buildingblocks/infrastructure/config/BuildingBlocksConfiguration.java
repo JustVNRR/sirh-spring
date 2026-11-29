@@ -33,8 +33,7 @@ public class BuildingBlocksConfiguration {
 
     @Bean
     public DataProtectorService dataProtectorService(
-            EncryptionProperties encryptionProperties,
-            @Value("${sirh.jwt.signing-key:}") String jwtSigningKey) {
+            EncryptionProperties encryptionProperties, @Value("${sirh.jwt.signing-key:}") String jwtSigningKey) {
         if (jwtSigningKey != null
                 && !jwtSigningKey.isBlank()
                 && encryptionProperties.masterKey().equals(jwtSigningKey)) {
@@ -68,8 +67,7 @@ public class BuildingBlocksConfiguration {
     @Bean
     @ConditionalOnMissingBean(EmailService.class)
     public EmailService smtpEmailService(
-            JavaMailSender mailSender,
-            @Value("${sirh.mail.from:no-reply@sirh.local}") String fromAddress) {
+            JavaMailSender mailSender, @Value("${sirh.mail.from:no-reply@sirh.local}") String fromAddress) {
         return new SmtpEmailService(mailSender, fromAddress);
     }
 

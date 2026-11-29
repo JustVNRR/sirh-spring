@@ -102,8 +102,7 @@ public final class InternalLifeErrors {
     }
 
     public static DomainError attemptForbidden() {
-        return DomainError.forbidden(
-                "internal_life.attempt_forbidden", "You can only submit your own quiz attempt");
+        return DomainError.forbidden("internal_life.attempt_forbidden", "You can only submit your own quiz attempt");
     }
 
     public static DomainError attemptAlreadySubmitted() {

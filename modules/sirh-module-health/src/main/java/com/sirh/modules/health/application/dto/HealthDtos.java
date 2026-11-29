@@ -9,8 +9,7 @@ public final class HealthDtos {
 
     private HealthDtos() {}
 
-    public record AttachmentMetadata(
-            String originalFileName, String contentType, long sizeBytes, String sha256Hash) {}
+    public record AttachmentMetadata(String originalFileName, String contentType, long sizeBytes, String sha256Hash) {}
 
     public record MedicalVisitResponse(
             UUID id,

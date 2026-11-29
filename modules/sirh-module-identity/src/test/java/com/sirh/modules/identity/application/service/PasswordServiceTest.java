@@ -63,7 +63,8 @@ class PasswordServiceTest {
 
     @Test
     void shouldRespect60SecondCooldownOnForgotPassword() {
-        IdentityUser user = IdentityUser.create(UUID.randomUUID(), "emp@nova-conseil.fr", "hash", Set.of(RoleCode.EMPLOYEE));
+        IdentityUser user =
+                IdentityUser.create(UUID.randomUUID(), "emp@nova-conseil.fr", "hash", Set.of(RoleCode.EMPLOYEE));
         PasswordResetToken recent = PasswordResetToken.issue(user.getId(), "otp-hash", FIXED_NOW.minusSeconds(20));
 
         when(userRepository.findByEmail("emp@nova-conseil.fr")).thenReturn(Optional.of(user));
@@ -76,7 +77,8 @@ class PasswordServiceTest {
 
     @Test
     void shouldInvalidateOtpAfterFiveFailedResetAttempts() {
-        IdentityUser user = IdentityUser.create(UUID.randomUUID(), "emp@nova-conseil.fr", "hash", Set.of(RoleCode.EMPLOYEE));
+        IdentityUser user =
+                IdentityUser.create(UUID.randomUUID(), "emp@nova-conseil.fr", "hash", Set.of(RoleCode.EMPLOYEE));
         PasswordResetToken token = PasswordResetToken.issue(user.getId(), "real-hash", FIXED_NOW.minusSeconds(120));
 
         when(userRepository.findByEmail("emp@nova-conseil.fr")).thenReturn(Optional.of(user));
@@ -96,7 +98,8 @@ class PasswordServiceTest {
 
     @Test
     void shouldResetPasswordAndRevokeAllRefreshTokensOnValidOtp() {
-        IdentityUser user = IdentityUser.create(UUID.randomUUID(), "emp@nova-conseil.fr", "old-hash", Set.of(RoleCode.EMPLOYEE));
+        IdentityUser user =
+                IdentityUser.create(UUID.randomUUID(), "emp@nova-conseil.fr", "old-hash", Set.of(RoleCode.EMPLOYEE));
         PasswordResetToken token = PasswordResetToken.issue(user.getId(), "valid-hash", FIXED_NOW.minusSeconds(120));
 
         when(userRepository.findByEmail("emp@nova-conseil.fr")).thenReturn(Optional.of(user));

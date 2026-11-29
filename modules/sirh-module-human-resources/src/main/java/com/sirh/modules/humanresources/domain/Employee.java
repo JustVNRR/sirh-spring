@@ -51,7 +51,8 @@ public final class Employee extends AuditableEntity {
         this.firstName = requireNonBlank(firstName, "firstName");
         this.lastName = requireNonBlank(lastName, "lastName");
         this.slug = requireNonBlank(slug, "slug");
-        this.professionalEmail = requireNonBlank(professionalEmail, "professionalEmail").toLowerCase(Locale.ROOT);
+        this.professionalEmail =
+                requireNonBlank(professionalEmail, "professionalEmail").toLowerCase(Locale.ROOT);
         this.personalEmail = normalizeNullable(personalEmail);
         this.personalPhone = normalizeNullable(personalPhone);
         this.address = normalizeNullable(address);
@@ -175,8 +176,7 @@ public final class Employee extends AuditableEntity {
         String baseLocal = initial + (normalizedLast.isEmpty() ? "employee" : normalizedLast);
         String suffixStr = collisionSuffix <= 1 ? "" : String.valueOf(collisionSuffix);
         int maxBaseLen = MAX_EMAIL_LOCAL_PART_LENGTH - suffixStr.length();
-        String truncatedBase =
-                baseLocal.length() > maxBaseLen ? baseLocal.substring(0, maxBaseLen) : baseLocal;
+        String truncatedBase = baseLocal.length() > maxBaseLen ? baseLocal.substring(0, maxBaseLen) : baseLocal;
         String domain = SlugGenerator.toSlug(companySlug);
         if (domain.isEmpty()) {
             domain = "company";

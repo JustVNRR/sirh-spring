@@ -18,7 +18,8 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("SIRH Spring — Modular Monolith HR REST API")
                         .version("1.0.0")
-                        .description("Frontend-agnostic HR Information System API (Java 21, Spring Boot 3.4, MariaDB 11)")
+                        .description(
+                                "Frontend-agnostic HR Information System API (Java 21, Spring Boot 3.4, MariaDB 11)")
                         .license(new License().name("MIT").url("https://opensource.org/licenses/MIT")))
                 .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
                 .components(new Components()
@@ -29,6 +30,7 @@ public class OpenApiConfig {
                                         .type(SecurityScheme.Type.HTTP)
                                         .scheme("bearer")
                                         .bearerFormat("JWT")
-                                        .description("Paste the JWT accessToken obtained from POST /api/v1/auth/login")));
+                                        .description(
+                                                "Paste the JWT accessToken obtained from POST /api/v1/auth/login")));
     }
 }

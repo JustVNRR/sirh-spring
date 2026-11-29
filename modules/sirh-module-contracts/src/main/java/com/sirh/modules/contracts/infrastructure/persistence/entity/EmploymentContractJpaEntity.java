@@ -14,7 +14,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "employment_contracts", schema = "sirh_contracts")
+@Table(name = "employment_contracts", catalog = "sirh_contracts")
 public class EmploymentContractJpaEntity extends BaseAuditableJpaEntity {
 
     @Id

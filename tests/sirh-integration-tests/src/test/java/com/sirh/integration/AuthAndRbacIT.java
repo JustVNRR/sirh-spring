@@ -70,7 +70,8 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
                 .andExpect(status().isAccepted());
 
         assertThat(capturingEmailService.getSent()).hasSize(1);
-        Matcher matcher = OTP_PATTERN.matcher(capturingEmailService.getSent().get(0).textBody());
+        Matcher matcher =
+                OTP_PATTERN.matcher(capturingEmailService.getSent().get(0).textBody());
         assertThat(matcher.find()).isTrue();
         String otp = matcher.group(1);
 
@@ -92,7 +93,9 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
         // Restore demo password via authenticated /password/change so other tests stay deterministic
         JsonNode newLogin = login("manager.rh@nova-conseil.fr", "SirhResetPass1!");
         mockMvc.perform(post("/api/v1/auth/password/change")
-                        .header("Authorization", "Bearer " + newLogin.get("accessToken").asText())
+                        .header(
+                                "Authorization",
+                                "Bearer " + newLogin.get("accessToken").asText())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "currentPassword", "SirhResetPass1!",
@@ -102,8 +105,12 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
 
     @Test
     void rbacEndpointsShouldEnforcePermissionsAndSuperAdminAntiEscalation() throws Exception {
-        String employeeJwt = login("employe.rh@nova-conseil.fr", "SirhDemo123!").get("accessToken").asText();
-        String adminJwt = login("admin.rh@nova-conseil.fr", "SirhDemo123!").get("accessToken").asText();
+        String employeeJwt = login("employe.rh@nova-conseil.fr", "SirhDemo123!")
+                .get("accessToken")
+                .asText();
+        String adminJwt = login("admin.rh@nova-conseil.fr", "SirhDemo123!")
+                .get("accessToken")
+                .asText();
 
         // Regular employee cannot list roles (403)
         mockMvc.perform(get("/api/v1/roles").header("Authorization", "Bearer " + employeeJwt))
@@ -136,7 +143,8 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
 
     @Test
     void authRateLimitFilterShouldReturn429ProblemDetailWhenExceeded() throws Exception {
-        String payload = objectMapper.writeValueAsString(Map.of("email", "nobody@nova-conseil.fr", "password", "BadPass123!"));
+        String payload =
+                objectMapper.writeValueAsString(Map.of("email", "nobody@nova-conseil.fr", "password", "BadPass123!"));
 
         for (int i = 0; i < 15; i++) {
             mockMvc.perform(post("/api/v1/auth/login")

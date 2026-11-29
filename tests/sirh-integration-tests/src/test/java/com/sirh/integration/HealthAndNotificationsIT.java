@@ -24,8 +24,8 @@ import org.springframework.test.web.servlet.MvcResult;
 class HealthAndNotificationsIT extends AbstractIntegrationTest {
 
     private static final String DEMO_EMPLOYEE_ID = "01900000-0000-7000-8000-000000000003";
-    private static final byte[] VALID_PDF_BYTES = "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"
-            .getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] VALID_PDF_BYTES =
+            "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n".getBytes(StandardCharsets.US_ASCII);
 
     @Autowired
     private DailyRegulatoryReminderService dailyRegulatoryReminderService;
@@ -60,8 +60,12 @@ class HealthAndNotificationsIT extends AbstractIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.convocation.originalFileName").value("convocation.pdf"))
                 .andReturn();
-        String visitId = objectMapper.readTree(visitRes.getResponse().getContentAsString()).get("id").asText();
-        long rowVersion = objectMapper.readTree(visitRes.getResponse().getContentAsString())
+        String visitId = objectMapper
+                .readTree(visitRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
+        long rowVersion = objectMapper
+                .readTree(visitRes.getResponse().getContentAsString())
                 .get("rowVersion")
                 .asLong();
 
@@ -122,8 +126,7 @@ class HealthAndNotificationsIT extends AbstractIntegrationTest {
         mockMvc.perform(patch("/api/v1/notifications/" + firstNotifId + "/read")
                         .header("Authorization", "Bearer " + managerJwt))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(delete("/api/v1/notifications/" + firstNotifId)
-                        .header("Authorization", "Bearer " + managerJwt))
+        mockMvc.perform(delete("/api/v1/notifications/" + firstNotifId).header("Authorization", "Bearer " + managerJwt))
                 .andExpect(status().isForbidden());
 
         // Employee marks one read, marks all read, verifies unread-count == 0, then deletes one

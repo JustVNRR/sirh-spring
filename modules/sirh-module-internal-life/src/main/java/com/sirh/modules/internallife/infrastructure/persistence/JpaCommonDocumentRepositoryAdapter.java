@@ -34,8 +34,7 @@ public class JpaCommonDocumentRepositoryAdapter implements CommonDocumentReposit
 
     @Override
     public CommonDocument save(CommonDocument doc) {
-        CommonDocumentJpaEntity e =
-                springRepo.findById(doc.getId()).orElseGet(CommonDocumentJpaEntity::new);
+        CommonDocumentJpaEntity e = springRepo.findById(doc.getId()).orElseGet(CommonDocumentJpaEntity::new);
         e.setId(doc.getId());
         e.setCompanyId(doc.getCompanyId());
         e.setContractTypeId(doc.getContractTypeId());

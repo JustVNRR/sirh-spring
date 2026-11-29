@@ -13,7 +13,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "common_documents", schema = "sirh_internal_life")
+@Table(name = "common_documents", catalog = "sirh_internal_life")
 public class CommonDocumentJpaEntity extends BaseAuditableJpaEntity {
 
     @Id

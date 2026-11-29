@@ -42,11 +42,7 @@ public class IdentityUserProvisioningUseCase implements IdentityUserProvisioning
     @Override
     @Transactional
     public ProvisionedUser createUserAccount(
-            UUID employeeId,
-            String email,
-            String rawPassword,
-            Set<String> roleCodes,
-            Set<String> actorRoles) {
+            UUID employeeId, String email, String rawPassword, Set<String> roleCodes, Set<String> actorRoles) {
         String normalizedEmail = IdentityUser.normalizeEmail(email);
         if (userRepository.existsByEmail(normalizedEmail)) {
             throw new DomainException(IdentityErrors.emailAlreadyExists());
@@ -58,7 +54,8 @@ public class IdentityUserProvisioningUseCase implements IdentityUserProvisioning
         Set<RoleCode> parsedRoles = parseRoleCodes(roleCodes);
         enforceAntiEscalation(Set.of(), parsedRoles, actorRoles);
 
-        IdentityUser user = IdentityUser.create(employeeId, normalizedEmail, passwordHasher.hash(rawPassword), parsedRoles);
+        IdentityUser user =
+                IdentityUser.create(employeeId, normalizedEmail, passwordHasher.hash(rawPassword), parsedRoles);
         IdentityUser saved = userRepository.save(user);
         return new ProvisionedUser(
                 saved.getId(),
@@ -69,9 +66,8 @@ public class IdentityUserProvisioningUseCase implements IdentityUserProvisioning
     @Override
     @Transactional
     public void updateUserRoles(UUID userId, Set<String> roleCodes, Set<String> actorRoles) {
-        IdentityUser user = userRepository
-                .findById(userId)
-                .orElseThrow(() -> new DomainException(IdentityErrors.userNotFound()));
+        IdentityUser user =
+                userRepository.findById(userId).orElseThrow(() -> new DomainException(IdentityErrors.userNotFound()));
         Set<RoleCode> nextRoles = parseRoleCodes(roleCodes);
         enforceAntiEscalation(user.getRoles(), nextRoles, actorRoles);
         user.replaceRoles(nextRoles);
@@ -81,9 +77,8 @@ public class IdentityUserProvisioningUseCase implements IdentityUserProvisioning
     @Override
     @Transactional
     public void deactivateUserAndRevokeSessions(UUID userId, Set<String> actorRoles) {
-        IdentityUser user = userRepository
-                .findById(userId)
-                .orElseThrow(() -> new DomainException(IdentityErrors.userNotFound()));
+        IdentityUser user =
+                userRepository.findById(userId).orElseThrow(() -> new DomainException(IdentityErrors.userNotFound()));
         enforceCanTogglePrivileged(user, actorRoles);
         user.deactivate();
         userRepository.save(user);
@@ -93,9 +88,8 @@ public class IdentityUserProvisioningUseCase implements IdentityUserProvisioning
     @Override
     @Transactional
     public void activateUser(UUID userId, Set<String> actorRoles) {
-        IdentityUser user = userRepository
-                .findById(userId)
-                .orElseThrow(() -> new DomainException(IdentityErrors.userNotFound()));
+        IdentityUser user =
+                userRepository.findById(userId).orElseThrow(() -> new DomainException(IdentityErrors.userNotFound()));
         enforceCanTogglePrivileged(user, actorRoles);
         user.activate();
         userRepository.save(user);

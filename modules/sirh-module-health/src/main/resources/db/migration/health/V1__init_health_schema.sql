@@ -24,7 +24,7 @@ CREATE TABLE medical_visits (
     created_by VARCHAR(100) NULL,
     updated_at_utc DATETIME(6) NOT NULL,
     updated_by VARCHAR(100) NULL,
-    version BIGINT NOT NULL DEFAULT 0,
+    row_version BIGINT NOT NULL DEFAULT 0,
     CONSTRAINT pk_medical_visits PRIMARY KEY (id),
     INDEX idx_mv_employee (employee_id),
     INDEX idx_mv_scheduled (scheduled_at_utc),
@@ -44,7 +44,7 @@ CREATE TABLE notifications (
     created_by VARCHAR(100) NULL,
     updated_at_utc DATETIME(6) NOT NULL,
     updated_by VARCHAR(100) NULL,
-    version BIGINT NOT NULL DEFAULT 0,
+    row_version BIGINT NOT NULL DEFAULT 0,
     CONSTRAINT pk_notifications PRIMARY KEY (id),
     INDEX idx_notif_emp_read (employee_id, is_read, created_at_utc),
     INDEX idx_notif_emp_cat (employee_id, category)

@@ -42,7 +42,8 @@ public class PositionService {
         }
 
         boolean canReadAll = currentUser.hasPermission("positions:read:all");
-        boolean isSelf = currentUser.employeeId() != null && currentUser.employeeId().equals(employeeId);
+        boolean isSelf =
+                currentUser.employeeId() != null && currentUser.employeeId().equals(employeeId);
         boolean canReadSelf = isSelf && currentUser.hasPermission("positions:read:self");
         boolean isDirectManager = !canReadAll
                 && !canReadSelf

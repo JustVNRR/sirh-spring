@@ -137,9 +137,7 @@ class OnboardingQuizServiceTest {
                                 "Numéro d'urgence européen ?",
                                 "Le 112 est le numéro d'urgence européen.",
                                 1,
-                                List.of(
-                                        new QuizChoice(c1Ok, "112", true, 1),
-                                        new QuizChoice(c1Ko, "999", false, 2))),
+                                List.of(new QuizChoice(c1Ok, "112", true, 1), new QuizChoice(c1Ko, "999", false, 2))),
                         new QuizQuestion(
                                 q2Id,
                                 QuizQuestionType.MULTIPLE_CHOICE,
@@ -191,21 +189,20 @@ class OnboardingQuizServiceTest {
 
         // Start attempt -> structurally omits isCorrect
         AttemptStartResponse started = service.startAttempt(employee, quiz.getId());
-        OnboardingQuizAttempt attempt = OnboardingQuizAttempt.start(
-                quiz.getId(), employee.employeeId(), 2, FIXED_CLOCK.instant());
+        OnboardingQuizAttempt attempt =
+                OnboardingQuizAttempt.start(quiz.getId(), employee.employeeId(), 2, FIXED_CLOCK.instant());
         when(attemptRepo.findById(started.attemptId())).thenReturn(Optional.of(attempt));
 
         // Cross-user submission blocked (403)
         SubmitAttemptRequest validSubmission = new SubmitAttemptRequest(List.of(
-                new SubmittedAnswerInput(q1Id, List.of(c1Ok)),
-                new SubmittedAnswerInput(q2Id, List.of(c2Ok1, c2Ok2))));
+                new SubmittedAnswerInput(q1Id, List.of(c1Ok)), new SubmittedAnswerInput(q2Id, List.of(c2Ok1, c2Ok2))));
         assertThatThrownBy(() -> service.submitAttempt(otherEmployee, started.attemptId(), validSubmission))
                 .isInstanceOf(DomainException.class)
-                .hasMessageContaining("not authorized");
+                .hasMessageContaining("own quiz attempt");
 
         // SINGLE_CHOICE with 2 selected choices blocked (400)
-        SubmitAttemptRequest badSingle = new SubmitAttemptRequest(
-                List.of(new SubmittedAnswerInput(q1Id, List.of(c1Ok, c1Ko))));
+        SubmitAttemptRequest badSingle =
+                new SubmitAttemptRequest(List.of(new SubmittedAnswerInput(q1Id, List.of(c1Ok, c1Ko))));
         assertThatThrownBy(() -> service.submitAttempt(employee, started.attemptId(), badSingle))
                 .isInstanceOf(DomainException.class)
                 .hasMessageContaining("at most 1 choice");

@@ -84,12 +84,18 @@ public final class OrganizationDtos {
             String rowVersion) {}
 
     public record CreateContractTypeRequest(
-            @NotBlank @Size(max = 50) @Pattern(regexp = "^[A-Za-z0-9_-]+$", message = "Code must be alphanumeric, underscore, or hyphen") String code,
+            @NotBlank
+                    @Size(max = 50)
+                    @Pattern(regexp = "^[A-Za-z0-9_-]+$", message = "Code must be alphanumeric, underscore, or hyphen")
+                    String code,
             @NotBlank @Size(max = 120) String label,
             Boolean active) {}
 
     public record UpdateContractTypeRequest(
-            @NotBlank @Size(max = 50) @Pattern(regexp = "^[A-Za-z0-9_-]+$", message = "Code must be alphanumeric, underscore, or hyphen") String code,
+            @NotBlank
+                    @Size(max = 50)
+                    @Pattern(regexp = "^[A-Za-z0-9_-]+$", message = "Code must be alphanumeric, underscore, or hyphen")
+                    String code,
             @NotBlank @Size(max = 120) String label,
             @NotNull Boolean active,
             @NotBlank String rowVersion) {}

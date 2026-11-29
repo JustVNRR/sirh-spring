@@ -77,9 +77,8 @@ public class OnboardingQuizService {
         List<QuizSummaryResponse> items = quizRepository.findAll().stream()
                 .filter(quiz -> canWrite || quiz.isPublished())
                 .filter(quiz -> published == null || !canWrite || quiz.isPublished() == published)
-                .filter(quiz -> companyId == null
-                        || quiz.getCompanyId() == null
-                        || companyId.equals(quiz.getCompanyId()))
+                .filter(quiz ->
+                        companyId == null || quiz.getCompanyId() == null || companyId.equals(quiz.getCompanyId()))
                 .filter(quiz -> q == null || matchesSearch(quiz, q))
                 .sorted(Comparator.comparing(
                                 OnboardingQuiz::getCreatedAtUtc, Comparator.nullsLast(Comparator.naturalOrder()))
@@ -194,8 +193,8 @@ public class OnboardingQuizService {
         }
 
         OnboardingQuiz quiz = findQuizOrThrow(attempt.getQuizId());
-        Map<UUID, QuizQuestion> questionById = quiz.getQuestions().stream()
-                .collect(Collectors.toMap(QuizQuestion::id, q -> q));
+        Map<UUID, QuizQuestion> questionById =
+                quiz.getQuestions().stream().collect(Collectors.toMap(QuizQuestion::id, q -> q));
 
         Map<UUID, List<UUID>> submittedByQuestion = new HashMap<>();
         for (SubmittedAnswerInput input : req.answers()) {
@@ -210,7 +209,8 @@ public class OnboardingQuizService {
             }
             Set<UUID> validChoiceIds =
                     question.choices().stream().map(QuizChoice::id).collect(Collectors.toSet());
-            List<UUID> distinctSelected = input.selectedChoiceIds().stream().distinct().toList();
+            List<UUID> distinctSelected =
+                    input.selectedChoiceIds().stream().distinct().toList();
             for (UUID choiceId : distinctSelected) {
                 if (!validChoiceIds.contains(choiceId)) {
                     throw new DomainException(InternalLifeErrors.invalidAttemptSubmission(
@@ -238,8 +238,8 @@ public class OnboardingQuizService {
                     .filter(QuizChoice::correct)
                     .map(QuizChoice::id)
                     .toList();
-            boolean isCorrect = !correctChoiceIds.isEmpty()
-                    && new HashSet<>(selected).equals(new HashSet<>(correctChoiceIds));
+            boolean isCorrect =
+                    !correctChoiceIds.isEmpty() && new HashSet<>(selected).equals(new HashSet<>(correctChoiceIds));
             if (isCorrect) {
                 correctCount++;
             }
@@ -248,8 +248,7 @@ public class OnboardingQuizService {
                     q.id(), q.prompt(), q.explanation(), selected, correctChoiceIds, isCorrect));
         }
 
-        double scorePercent =
-                totalQuestions == 0 ? 0.0 : Math.round((correctCount * 10000.0) / totalQuestions) / 100.0;
+        double scorePercent = totalQuestions == 0 ? 0.0 : Math.round((correctCount * 10000.0) / totalQuestions) / 100.0;
         boolean passed = scorePercent >= quiz.getPassingScorePercent();
         Instant submittedAtUtc = clock.instant();
 
@@ -284,7 +283,8 @@ public class OnboardingQuizService {
         }
 
         List<AttemptHistoryResponse> items = source.stream()
-                .sorted(Comparator.comparing(OnboardingQuizAttempt::getStartedAtUtc).reversed())
+                .sorted(Comparator.comparing(OnboardingQuizAttempt::getStartedAtUtc)
+                        .reversed())
                 .map(a -> new AttemptHistoryResponse(
                         a.getId(),
                         a.getQuizId(),

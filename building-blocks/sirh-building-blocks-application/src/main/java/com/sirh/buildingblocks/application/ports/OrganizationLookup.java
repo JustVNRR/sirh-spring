@@ -13,7 +13,8 @@ public interface OrganizationLookup {
 
     Optional<ContractTypeSummary> findContractTypeByCode(String code);
 
-    record CompanySummary(UUID id, String name, String slug, String siret, String collectiveAgreement, boolean active) {}
+    record CompanySummary(
+            UUID id, String name, String slug, String siret, String collectiveAgreement, boolean active) {}
 
     record LocationSummary(UUID id, UUID companyId, String name, String slug, String city, boolean published) {}
 

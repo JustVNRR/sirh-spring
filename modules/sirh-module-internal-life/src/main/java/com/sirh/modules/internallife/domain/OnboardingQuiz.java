@@ -67,11 +67,7 @@ public final class OnboardingQuiz extends AuditableEntity {
     }
 
     public static OnboardingQuiz create(
-            UUID companyId,
-            String title,
-            String description,
-            int passingScorePercent,
-            List<QuizQuestion> questions) {
+            UUID companyId, String title, String description, int passingScorePercent, List<QuizQuestion> questions) {
         return new OnboardingQuiz(
                 UuidV7Generator.nextId(),
                 companyId,
@@ -119,11 +115,7 @@ public final class OnboardingQuiz extends AuditableEntity {
     }
 
     public void update(
-            UUID companyId,
-            String title,
-            String description,
-            int passingScorePercent,
-            List<QuizQuestion> questions) {
+            UUID companyId, String title, String description, int passingScorePercent, List<QuizQuestion> questions) {
         this.companyId = companyId;
         this.title = requireNonBlank(title, "title");
         this.description = normalizeNullable(description);

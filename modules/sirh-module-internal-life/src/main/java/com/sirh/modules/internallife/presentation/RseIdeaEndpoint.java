@@ -24,7 +24,9 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/v1/rse-ideas")
-@Tag(name = "RSE Idea Box", description = "Employee CSR/RSE proposals with encrypted optional attachments and HR review")
+@Tag(
+        name = "RSE Idea Box",
+        description = "Employee CSR/RSE proposals with encrypted optional attachments and HR review")
 public class RseIdeaEndpoint {
 
     private final RseIdeaService service;
@@ -44,7 +46,7 @@ public class RseIdeaEndpoint {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
         return service.list(
-                currentUserProvider.getRequiredCurrentUser(),
+                currentUserProvider.requireCurrentUser(),
                 locationId,
                 status,
                 mineOnly,
@@ -54,13 +56,13 @@ public class RseIdeaEndpoint {
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('rse:read:all', 'rse:read:self', 'rse:treat')")
     public RseIdeaResponse getById(@PathVariable UUID id) {
-        return service.getById(currentUserProvider.getRequiredCurrentUser(), id);
+        return service.getById(currentUserProvider.requireCurrentUser(), id);
     }
 
     @GetMapping("/{id}/file")
     @PreAuthorize("hasAnyAuthority('rse:read:all', 'rse:read:self', 'rse:treat')")
     public ResponseEntity<byte[]> downloadAttachment(@PathVariable UUID id) {
-        DownloadedInternalFile file = service.downloadAttachment(currentUserProvider.getRequiredCurrentUser(), id);
+        DownloadedInternalFile file = service.downloadAttachment(currentUserProvider.requireCurrentUser(), id);
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.parseMediaType(file.contentType()));
         headers.setContentDisposition(ContentDisposition.attachment()
@@ -82,7 +84,7 @@ public class RseIdeaEndpoint {
         byte[] bytes = (file != null && !file.isEmpty()) ? file.getBytes() : null;
         String fileName = (file != null && !file.isEmpty()) ? file.getOriginalFilename() : null;
         RseIdeaResponse created = service.create(
-                currentUserProvider.getRequiredCurrentUser(), locationId, title, description, fileName, bytes);
+                currentUserProvider.requireCurrentUser(), locationId, title, description, fileName, bytes);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
@@ -99,7 +101,7 @@ public class RseIdeaEndpoint {
         byte[] bytes = (file != null && !file.isEmpty()) ? file.getBytes() : null;
         String fileName = (file != null && !file.isEmpty()) ? file.getOriginalFilename() : null;
         return service.updateByAuthor(
-                currentUserProvider.getRequiredCurrentUser(),
+                currentUserProvider.requireCurrentUser(),
                 id,
                 locationId,
                 title,
@@ -112,13 +114,13 @@ public class RseIdeaEndpoint {
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAuthority('rse:treat')")
     public RseIdeaResponse treat(@PathVariable UUID id, @Valid @RequestBody TreatRseIdeaRequest request) {
-        return service.treat(currentUserProvider.getRequiredCurrentUser(), id, request);
+        return service.treat(currentUserProvider.requireCurrentUser(), id, request);
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyAuthority('rse:write', 'rse:treat')")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        service.delete(currentUserProvider.getRequiredCurrentUser(), id);
+        service.delete(currentUserProvider.requireCurrentUser(), id);
         return ResponseEntity.noContent().build();
     }
 }

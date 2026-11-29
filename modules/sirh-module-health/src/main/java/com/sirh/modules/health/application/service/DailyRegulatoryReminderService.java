@@ -173,7 +173,8 @@ public class DailyRegulatoryReminderService {
 
         for (UserRecipient hr : hrRecipients) {
             if (hr.employeeId() != null && notifiedEmployees.add(hr.employeeId())) {
-                notificationService.createNotification(hr.employeeId(), category, subject, hrMessage, item.documentId());
+                notificationService.createNotification(
+                        hr.employeeId(), category, subject, hrMessage, item.documentId());
             }
             if (hr.email() != null && emailedAddresses.add(hr.email().toLowerCase(java.util.Locale.ROOT))) {
                 sendEmailSafely(

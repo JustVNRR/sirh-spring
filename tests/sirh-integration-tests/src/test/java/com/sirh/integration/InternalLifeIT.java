@@ -22,8 +22,8 @@ class InternalLifeIT extends AbstractIntegrationTest {
 
     private static final String DEMO_COMPANY_ID = "01900000-0000-7000-8000-000000000101";
     private static final String DEMO_LOCATION_ID = "01900000-0000-7000-8000-000000000201";
-    private static final byte[] VALID_PDF_BYTES = "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n"
-            .getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] VALID_PDF_BYTES =
+            "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n".getBytes(StandardCharsets.US_ASCII);
 
     @Test
     void commonDocumentsWelcomeKitsStaffRepresentativesAndRseIdeasLifecycle() throws Exception {
@@ -35,7 +35,8 @@ class InternalLifeIT extends AbstractIntegrationTest {
         MvcResult ctRes = mockMvc.perform(get("/api/v1/contract-types").header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isOk())
                 .andReturn();
-        var ctItems = objectMapper.readTree(ctRes.getResponse().getContentAsString()).get("items");
+        var ctItems =
+                objectMapper.readTree(ctRes.getResponse().getContentAsString()).get("items");
         String cdiId = null;
         String cddId = null;
         for (var item : ctItems) {
@@ -57,7 +58,8 @@ class InternalLifeIT extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String globalDocId = objectMapper.readTree(globalDocRes.getResponse().getContentAsString())
+        String globalDocId = objectMapper
+                .readTree(globalDocRes.getResponse().getContentAsString())
                 .get("id")
                 .asText();
 
@@ -118,7 +120,10 @@ class InternalLifeIT extends AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(repPayload)))
                 .andExpect(status().isCreated())
                 .andReturn();
-        String repId = objectMapper.readTree(repRes.getResponse().getContentAsString()).get("id").asText();
+        String repId = objectMapper
+                .readTree(repRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
 
         mockMvc.perform(post("/api/v1/staff-representatives")
                         .header("Authorization", "Bearer " + adminJwt)
@@ -141,7 +146,8 @@ class InternalLifeIT extends AbstractIntegrationTest {
         mockMvc.perform(delete("/api/v1/staff-representatives/" + repId).header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isNoContent());
 
-        // 3. RSE Ideas: Employee submits with encrypted PDF, Manager gets 403, Author edits SUBMITTED, HR treats -> Author locked
+        // 3. RSE Ideas: Employee submits with encrypted PDF, Manager gets 403, Author edits SUBMITTED, HR treats ->
+        // Author locked
         MockMultipartFile rseFile = new MockMultipartFile("file", "proposal.pdf", "application/pdf", VALID_PDF_BYTES);
         MvcResult ideaRes = mockMvc.perform(multipart("/api/v1/rse-ideas")
                         .file(rseFile)
@@ -152,8 +158,12 @@ class InternalLifeIT extends AbstractIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("SUBMITTED"))
                 .andReturn();
-        String ideaId = objectMapper.readTree(ideaRes.getResponse().getContentAsString()).get("id").asText();
-        long ideaVersion = objectMapper.readTree(ideaRes.getResponse().getContentAsString())
+        String ideaId = objectMapper
+                .readTree(ideaRes.getResponse().getContentAsString())
+                .get("id")
+                .asText();
+        long ideaVersion = objectMapper
+                .readTree(ideaRes.getResponse().getContentAsString())
                 .get("rowVersion")
                 .asLong();
 

@@ -58,9 +58,8 @@ public class JpaOnboardingQuizAttemptRepositoryAdapter implements OnboardingQuiz
             QuizAttemptAnswerJpaEntity ae = new QuizAttemptAnswerJpaEntity();
             ae.setId(ans.id());
             ae.setQuestionId(ans.questionId());
-            ae.setSelectedChoiceIds(ans.selectedChoiceIds().stream()
-                    .map(UUID::toString)
-                    .collect(Collectors.joining(",")));
+            ae.setSelectedChoiceIds(
+                    ans.selectedChoiceIds().stream().map(UUID::toString).collect(Collectors.joining(",")));
             ae.setCorrect(ans.correct());
             answerEntities.add(ae);
         }

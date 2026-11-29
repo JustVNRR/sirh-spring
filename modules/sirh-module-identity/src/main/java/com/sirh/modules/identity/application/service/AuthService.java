@@ -137,7 +137,13 @@ public class AuthService {
 
         Instant refreshExpiresAt = now.plus(refreshTokenTtl);
         RefreshToken replacement = RefreshToken.issue(
-                user.getId(), stored.getFamilyId(), nextHash, now, refreshExpiresAt, sanitizeIp(clientIp), sanitizeUa(userAgent));
+                user.getId(),
+                stored.getFamilyId(),
+                nextHash,
+                now,
+                refreshExpiresAt,
+                sanitizeIp(clientIp),
+                sanitizeUa(userAgent));
         refreshTokenRepository.save(replacement);
 
         return buildTokenResponse(user, nextRawRefresh, refreshExpiresAt, now);
@@ -213,7 +219,13 @@ public class AuthService {
         Instant refreshExpiresAt = now.plus(refreshTokenTtl);
 
         RefreshToken refreshToken = RefreshToken.issue(
-                user.getId(), familyId, refreshHash, now, refreshExpiresAt, sanitizeIp(clientIp), sanitizeUa(userAgent));
+                user.getId(),
+                familyId,
+                refreshHash,
+                now,
+                refreshExpiresAt,
+                sanitizeIp(clientIp),
+                sanitizeUa(userAgent));
         refreshTokenRepository.save(refreshToken);
 
         return buildTokenResponse(user, rawRefreshToken, refreshExpiresAt, now);
@@ -222,7 +234,8 @@ public class AuthService {
     private AuthTokenResponse buildTokenResponse(
             IdentityUser user, String rawRefreshToken, Instant refreshExpiresAt, Instant now) {
         List<Role> assignedRoles = roleRepository.findByCodes(user.getRoles());
-        Set<String> roleCodes = user.getRoles().stream().map(RoleCode::name).collect(Collectors.toCollection(TreeSet::new));
+        Set<String> roleCodes =
+                user.getRoles().stream().map(RoleCode::name).collect(Collectors.toCollection(TreeSet::new));
         Set<String> permissions = assignedRoles.stream()
                 .flatMap(role -> role.getPermissionCodes().stream())
                 .collect(Collectors.toCollection(TreeSet::new));
