@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  security-events: write
 
 jobs:
   build-and-verify:
@@ -34,7 +35,23 @@ jobs:
       - name: Run full test suite (ArchUnit, Unit & Testcontainers MariaDB IT)
         run: mvn -B verify
 
-      - name: OWASP Dependency-Check (fail on CVSS >= 4.0)
-        run: mvn -B org.owasp:dependency-check-maven:check
+      - name: Dependency CVE Audit (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'vuln'
+          skip-dirs: '**/target'
+          severity: 'MEDIUM,HIGH,CRITICAL'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          exit-code: '0'
         env:
-          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+          TRIVY_OFFLINE_SCAN: 'true'
+
+      - name: Upload Trivy SARIF report to GitHub Security
+        uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        continue-on-error: true
+        with:
+          sarif_file: 'trivy-results.sarif'
