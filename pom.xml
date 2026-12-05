@@ -31,7 +31,7 @@
         <logstash-logback.version>8.0</logstash-logback.version>
         <archunit.version>1.4.0</archunit.version>
         <testcontainers.version>1.21.4</testcontainers.version>
-        <pebble.version>3.2.4</pebble.version>
+        <pebble.version>4.2.0</pebble.version>
         <commonmark.version>0.24.0</commonmark.version>
         <openhtmltopdf.version>1.0.10</openhtmltopdf.version>
         <azure-storage-blob.version>12.29.0</azure-storage-blob.version>
