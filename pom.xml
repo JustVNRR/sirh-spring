@@ -39,7 +39,7 @@
 
         <spotless-maven-plugin.version>2.44.4</spotless-maven-plugin.version>
         <spotbugs-maven-plugin.version>4.8.6.6</spotbugs-maven-plugin.version>
-        <owasp-dependency-check.version>12.1.1</owasp-dependency-check.version>
+        <owasp-dependency-check.version>13.0.0</owasp-dependency-check.version>
     </properties>
 
     <modules>
