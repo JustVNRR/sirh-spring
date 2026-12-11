@@ -3,7 +3,6 @@ package com.sirh.integration;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sirh.api.SirhApplication;
 import com.sirh.api.filter.AuthRateLimitFilter;
 import com.sirh.buildingblocks.application.EmailMessage;
@@ -19,9 +18,9 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
@@ -30,7 +29,8 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.testcontainers.containers.MariaDBContainer;
+import org.testcontainers.mariadb.MariaDBContainer;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest(
         classes = {SirhApplication.class, AbstractIntegrationTest.TestMailConfig.class},
@@ -39,7 +39,7 @@ import org.testcontainers.containers.MariaDBContainer;
 @ActiveProfiles("test")
 public abstract class AbstractIntegrationTest {
 
-    static final MariaDBContainer<?> MARIADB = new MariaDBContainer<>("mariadb:11")
+    static final MariaDBContainer MARIADB = new MariaDBContainer("mariadb:11")
             .withDatabaseName("sirh_identity")
             .withUsername("root")
             .withPassword("sirh_test_root");
@@ -116,7 +116,7 @@ public abstract class AbstractIntegrationTest {
         return objectMapper
                 .readTree(result.getResponse().getContentAsString())
                 .get("accessToken")
-                .asText();
+                .asString();
     }
 
     @TestConfiguration

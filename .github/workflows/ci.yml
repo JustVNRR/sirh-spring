@@ -45,7 +45,7 @@ jobs:
           severity: 'MEDIUM,HIGH,CRITICAL'
           format: 'sarif'
           output: 'trivy-results.sarif'
-          exit-code: '0'
+          exit-code: '1'
         env:
           TRIVY_OFFLINE_SCAN: 'true'
 

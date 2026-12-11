@@ -8,11 +8,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 class OrganizationIT extends AbstractIntegrationTest {
 
@@ -53,8 +53,8 @@ class OrganizationIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.collectiveAgreement").value("Syntec"))
                 .andReturn();
         JsonNode createdCompany = objectMapper.readTree(companyRes.getResponse().getContentAsString());
-        String companyId = createdCompany.get("id").asText();
-        String rowVersion = createdCompany.get("rowVersion").asText();
+        String companyId = createdCompany.get("id").asString();
+        String rowVersion = createdCompany.get("rowVersion").asString();
 
         // Stale rowVersion -> 409 Conflict
         mockMvc.perform(put("/api/v1/companies/" + companyId)
@@ -96,7 +96,7 @@ class OrganizationIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.published").value(false))
                 .andReturn();
         JsonNode locNode = objectMapper.readTree(locRes.getResponse().getContentAsString());
-        String locId = locNode.get("id").asText();
+        String locId = locNode.get("id").asString();
 
         mockMvc.perform(put("/api/v1/locations/" + locId)
                         .header("Authorization", "Bearer " + adminJwt)
@@ -115,7 +115,7 @@ class OrganizationIT extends AbstractIntegrationTest {
                                 "published",
                                 true,
                                 "rowVersion",
-                                locNode.get("rowVersion").asText()))))
+                                locNode.get("rowVersion").asString()))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.published").value(true));
 
@@ -133,8 +133,8 @@ class OrganizationIT extends AbstractIntegrationTest {
                 .get("items");
         String cdiId = null;
         for (JsonNode t : typesArray) {
-            if ("CDI".equals(t.get("code").asText())) {
-                cdiId = t.get("id").asText();
+            if ("CDI".equals(t.get("code").asString())) {
+                cdiId = t.get("id").asString();
             }
         }
 
@@ -154,7 +154,7 @@ class OrganizationIT extends AbstractIntegrationTest {
         String stageId = objectMapper
                 .readTree(customTypeRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         mockMvc.perform(delete("/api/v1/contract-types/" + stageId).header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isNoContent());

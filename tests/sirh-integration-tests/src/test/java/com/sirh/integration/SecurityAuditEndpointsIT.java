@@ -8,13 +8,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Automated Security Audit Suite (US-034):
@@ -96,8 +96,8 @@ class SecurityAuditEndpointsIT extends AbstractIntegrationTest {
                 .andReturn();
         String superAdminRoleId = null;
         for (JsonNode role : objectMapper.readTree(rolesRes.getResponse().getContentAsString())) {
-            if ("SUPER_ADMIN".equals(role.get("code").asText())) {
-                superAdminRoleId = role.get("id").asText();
+            if ("SUPER_ADMIN".equals(role.get("code").asString())) {
+                superAdminRoleId = role.get("id").asString();
             }
         }
         mockMvc.perform(put("/api/v1/roles/" + superAdminRoleId + "/permissions")

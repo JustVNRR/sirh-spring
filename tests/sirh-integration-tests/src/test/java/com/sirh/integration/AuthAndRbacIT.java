@@ -8,13 +8,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 class AuthAndRbacIT extends AbstractIntegrationTest {
 
@@ -24,8 +24,8 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
     void fullAuthLifecycleRefreshReuseTheftDetectionAndMeEndpoint() throws Exception {
         // 1. Login seeded admin
         JsonNode login = login("admin.rh@nova-conseil.fr", "SirhDemo123!");
-        String accessToken = login.get("accessToken").asText();
-        String refreshToken1 = login.get("refreshToken").asText();
+        String accessToken = login.get("accessToken").asString();
+        String refreshToken1 = login.get("refreshToken").asString();
 
         // 2. Call /api/v1/auth/me
         mockMvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + accessToken))
@@ -42,7 +42,7 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode rotated = objectMapper.readTree(refreshRes.getResponse().getContentAsString());
-        String refreshToken2 = rotated.get("refreshToken").asText();
+        String refreshToken2 = rotated.get("refreshToken").asString();
         assertThat(refreshToken2).isNotEqualTo(refreshToken1);
 
         // 4. Replay already-rotated refreshToken1 -> 401 + revokes entire family
@@ -62,7 +62,7 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
     @Test
     void forgotAndResetPasswordWithOtpShouldRevokeSessionsAndAllowNewLogin() throws Exception {
         JsonNode initialLogin = login("manager.rh@nova-conseil.fr", "SirhDemo123!");
-        String oldRefresh = initialLogin.get("refreshToken").asText();
+        String oldRefresh = initialLogin.get("refreshToken").asString();
 
         mockMvc.perform(post("/api/v1/auth/password/forgot")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -95,7 +95,7 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
         mockMvc.perform(post("/api/v1/auth/password/change")
                         .header(
                                 "Authorization",
-                                "Bearer " + newLogin.get("accessToken").asText())
+                                "Bearer " + newLogin.get("accessToken").asString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "currentPassword", "SirhResetPass1!",
@@ -107,10 +107,10 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
     void rbacEndpointsShouldEnforcePermissionsAndSuperAdminAntiEscalation() throws Exception {
         String employeeJwt = login("employe.rh@nova-conseil.fr", "SirhDemo123!")
                 .get("accessToken")
-                .asText();
+                .asString();
         String adminJwt = login("admin.rh@nova-conseil.fr", "SirhDemo123!")
                 .get("accessToken")
-                .asText();
+                .asString();
 
         // Regular employee cannot list roles (403)
         mockMvc.perform(get("/api/v1/roles").header("Authorization", "Bearer " + employeeJwt))
@@ -125,7 +125,7 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
                 .andReturn();
 
         JsonNode rolesArray = objectMapper.readTree(rolesRes.getResponse().getContentAsString());
-        String superAdminRoleId = rolesArray.get(7).get("id").asText();
+        String superAdminRoleId = rolesArray.get(7).get("id").asString();
 
         // Admin lists full permission catalog
         mockMvc.perform(get("/api/v1/permissions").header("Authorization", "Bearer " + adminJwt))
