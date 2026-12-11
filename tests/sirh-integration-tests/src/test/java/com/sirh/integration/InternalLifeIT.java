@@ -40,10 +40,10 @@ class InternalLifeIT extends AbstractIntegrationTest {
         String cdiId = null;
         String cddId = null;
         for (var item : ctItems) {
-            if ("CDI".equals(item.get("code").asText())) {
-                cdiId = item.get("id").asText();
-            } else if ("CDD".equals(item.get("code").asText())) {
-                cddId = item.get("id").asText();
+            if ("CDI".equals(item.get("code").asString())) {
+                cdiId = item.get("id").asString();
+            } else if ("CDD".equals(item.get("code").asString())) {
+                cddId = item.get("id").asString();
             }
         }
 
@@ -61,7 +61,7 @@ class InternalLifeIT extends AbstractIntegrationTest {
         String globalDocId = objectMapper
                 .readTree(globalDocRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         mockMvc.perform(multipart("/api/v1/common-documents")
                         .file(pdf)
@@ -123,7 +123,7 @@ class InternalLifeIT extends AbstractIntegrationTest {
         String repId = objectMapper
                 .readTree(repRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         mockMvc.perform(post("/api/v1/staff-representatives")
                         .header("Authorization", "Bearer " + adminJwt)
@@ -161,7 +161,7 @@ class InternalLifeIT extends AbstractIntegrationTest {
         String ideaId = objectMapper
                 .readTree(ideaRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
         long ideaVersion = objectMapper
                 .readTree(ideaRes.getResponse().getContentAsString())
                 .get("rowVersion")

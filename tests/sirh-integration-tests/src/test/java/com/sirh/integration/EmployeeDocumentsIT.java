@@ -56,7 +56,7 @@ class EmployeeDocumentsIT extends AbstractIntegrationTest {
         String discId = objectMapper
                 .readTree(discRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         mockMvc.perform(get("/api/v1/employee-documents/" + discId).header("Authorization", "Bearer " + employeeJwt))
                 .andExpect(status().isForbidden());
@@ -89,7 +89,7 @@ class EmployeeDocumentsIT extends AbstractIntegrationTest {
         String rqthId = objectMapper
                 .readTree(rqthRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         mockMvc.perform(get("/api/v1/employee-documents/" + rqthId).header("Authorization", "Bearer " + employeeJwt))
                 .andExpect(status().isOk());
@@ -113,7 +113,7 @@ class EmployeeDocumentsIT extends AbstractIntegrationTest {
         String permitId = objectMapper
                 .readTree(permitRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         String rawPermitInDb = querySingleColumn(
                 "SELECT permit_number FROM sirh_hr.resident_permit_details WHERE employee_document_id = ?", permitId);

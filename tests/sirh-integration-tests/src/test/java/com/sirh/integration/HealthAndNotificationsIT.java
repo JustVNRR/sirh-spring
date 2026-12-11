@@ -63,7 +63,7 @@ class HealthAndNotificationsIT extends AbstractIntegrationTest {
         String visitId = objectMapper
                 .readTree(visitRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
         long rowVersion = objectMapper
                 .readTree(visitRes.getResponse().getContentAsString())
                 .get("rowVersion")
@@ -120,7 +120,7 @@ class HealthAndNotificationsIT extends AbstractIntegrationTest {
                 .get("items")
                 .get(0)
                 .get("id")
-                .asText();
+                .asString();
 
         // Manager cannot mark or delete Employee's notification -> 403
         mockMvc.perform(patch("/api/v1/notifications/" + firstNotifId + "/read")

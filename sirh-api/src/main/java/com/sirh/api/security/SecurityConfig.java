@@ -1,6 +1,5 @@
 package com.sirh.api.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sirh.api.filter.CorrelationIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -26,9 +25,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import tools.jackson.databind.ObjectMapper;
 
 /**
- * Default-Deny Spring Security 6 configuration with stateless JWT authentication and CORS allowlist (ADR-03 / ADR-07).
+ * Default-Deny Spring Security 7 configuration with stateless JWT authentication and CORS allowlist (ADR-03 / ADR-07).
  */
 @Configuration
 @EnableWebSecurity

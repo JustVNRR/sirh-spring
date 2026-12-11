@@ -39,7 +39,7 @@ class ContractsAndJobSheetsIT extends AbstractIntegrationTest {
                 .get("items")
                 .get(0)
                 .get("id")
-                .asText();
+                .asString();
 
         // 1. Template variables catalog
         mockMvc.perform(get("/api/v1/contract-models/variables").header("Authorization", "Bearer " + adminJwt))
@@ -82,7 +82,7 @@ class ContractsAndJobSheetsIT extends AbstractIntegrationTest {
         String modelId = objectMapper
                 .readTree(modelRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         // 4. Live native PDF preview (no persistence) -> 200 application/pdf with %PDF- magic bytes
         MvcResult previewRes = mockMvc.perform(post("/api/v1/contract-models/" + modelId + "/preview")
@@ -110,7 +110,7 @@ class ContractsAndJobSheetsIT extends AbstractIntegrationTest {
         String contractId = objectMapper
                 .readTree(genRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         mockMvc.perform(post("/api/v1/contracts/generate")
                         .header("Authorization", "Bearer " + adminJwt)
@@ -152,7 +152,7 @@ class ContractsAndJobSheetsIT extends AbstractIntegrationTest {
         String sheetId = objectMapper
                 .readTree(sheetRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         mockMvc.perform(get("/api/v1/job-sheets/by-position/" + DEMO_EMPLOYEE_POSITION_ID)
                         .header("Authorization", "Bearer " + managerJwt))

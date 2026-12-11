@@ -4,10 +4,10 @@
 [![CodeQL](https://img.shields.io/badge/CodeQL-Security%20Analysis-24292F?logo=github&logoColor=white)](.github/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Java 21](https://img.shields.io/badge/Java-21%20LTS-ED8B00?logo=openjdk&logoColor=white)](https://adoptium.net/)
-[![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.4.5-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+[![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![MariaDB 11](https://img.shields.io/badge/MariaDB-11-003545?logo=mariadb&logoColor=white)](https://mariadb.org/)
 
-A frontend-agnostic, production-grade Human Resources Information System (SIRH) REST API engineered as a Clean Architecture Modular Monolith in **Java 21 LTS**, **Spring Boot 3.4**, and **MariaDB 11**, enforcing strict module boundaries with ArchUnit, RFC 9457 error handling, hybrid RBAC/ABAC anti-IDOR authorization, and AES-256-GCM encryption at rest.
+A frontend-agnostic, production-grade Human Resources Information System (SIRH) REST API engineered as a Clean Architecture Modular Monolith in **Java 21 LTS**, **Spring Boot 4.2**, and **MariaDB 11**, enforcing strict module boundaries with ArchUnit, RFC 9457 error handling, hybrid RBAC/ABAC anti-IDOR authorization, and AES-256-GCM encryption at rest.
 
 ---
 
@@ -163,7 +163,7 @@ Three automated test suites protect the repository:
 2. **Module Unit Tests**: Fast Mockito + AssertJ unit tests inside each module and building block.
 3. **`tests/sirh-integration-tests`**: Full HTTP end-to-end tests using `@SpringBootTest`, `MockMvc`, and Testcontainers `MariaDBContainer("mariadb:11")`.
 
-CI continuously runs Spotless, `-Werror`, SpotBugs, full `mvn verify`, OWASP Dependency-Check (fails on CVSS >= 4.0), GitHub CodeQL (`java-kotlin`), and weekly Dependabot updates.
+CI continuously runs Spotless, `-Werror`, SpotBugs, full `mvn verify`, blocking Trivy CVE audit (fails on `MEDIUM`/`HIGH`/`CRITICAL`), GitHub CodeQL (`java-kotlin`), and weekly Dependabot updates.
 
 ---
 
@@ -171,7 +171,7 @@ CI continuously runs Spotless, `-Werror`, SpotBugs, full `mvn verify`, OWASP Dep
 
 ```text
 sirh-spring/
-├── pom.xml                                        # Parent POM (Java 21, Spring Boot 3.4.5 BOM, quality plugins)
+├── pom.xml                                        # Parent POM (Java 21, Spring Boot 4.2.0 BOM, quality plugins)
 ├── docker-compose.yml                             # MariaDB 11 + Mailpit (+ optional "azure" profile with Azurite)
 ├── docker/mariadb/init-schemas.sql                # 6 isolated MariaDB schemas + app privileges
 ├── building-blocks/

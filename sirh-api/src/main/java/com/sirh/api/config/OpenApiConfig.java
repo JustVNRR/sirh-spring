@@ -19,7 +19,7 @@ public class OpenApiConfig {
                         .title("SIRH Spring — Modular Monolith HR REST API")
                         .version("1.0.0")
                         .description(
-                                "Frontend-agnostic HR Information System API (Java 21, Spring Boot 3.4, MariaDB 11)")
+                                "Frontend-agnostic HR Information System API (Java 21, Spring Boot 4.2, MariaDB 11)")
                         .license(new License().name("MIT").url("https://opensource.org/licenses/MIT")))
                 .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
                 .components(new Components()

@@ -78,7 +78,7 @@ class HumanResourcesIT extends AbstractIntegrationTest {
         String lucasId = objectMapper
                 .readTree(empRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         // Verify AES-256-GCM ciphertext stored in MariaDB (not plaintext)
         String rawNationalIdInDb = querySingleColumn("SELECT national_id FROM sirh_hr.employees WHERE id = ?", lucasId);
@@ -113,7 +113,7 @@ class HumanResourcesIT extends AbstractIntegrationTest {
         String c1Id = objectMapper
                 .readTree(c1.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         String rawPhoneInDb =
                 querySingleColumn("SELECT phone_number FROM sirh_hr.emergency_contacts WHERE id = ?", c1Id);
@@ -132,7 +132,7 @@ class HumanResourcesIT extends AbstractIntegrationTest {
         String c2Id = objectMapper
                 .readTree(c2.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         mockMvc.perform(post("/api/v1/employees/" + DEMO_EMPLOYEE_ID + "/emergency-contacts")
                         .header("Authorization", "Bearer " + employeeJwt)
@@ -142,7 +142,7 @@ class HumanResourcesIT extends AbstractIntegrationTest {
                                 "lastName", "Contact",
                                 "relationship", "Ami",
                                 "phoneNumber", "+33655443322"))))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableContent());
 
         mockMvc.perform(delete("/api/v1/emergency-contacts/" + c1Id).header("Authorization", "Bearer " + employeeJwt))
                 .andExpect(status().isNoContent());
@@ -159,7 +159,7 @@ class HumanResourcesIT extends AbstractIntegrationTest {
                 .get("items")
                 .get(0)
                 .get("id")
-                .asText();
+                .asString();
 
         MvcResult posRes = mockMvc.perform(post("/api/v1/positions")
                         .header("Authorization", "Bearer " + adminJwt)
@@ -180,7 +180,7 @@ class HumanResourcesIT extends AbstractIntegrationTest {
         String posId = objectMapper
                 .readTree(posRes.getResponse().getContentAsString())
                 .get("id")
-                .asText();
+                .asString();
 
         mockMvc.perform(get("/api/v1/employees/" + lucasId + "/positions")
                         .header("Authorization", "Bearer " + managerJwt))
