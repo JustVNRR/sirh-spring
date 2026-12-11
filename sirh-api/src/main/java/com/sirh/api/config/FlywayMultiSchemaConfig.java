@@ -26,6 +26,7 @@ public class FlywayMultiSchemaConfig {
             new ModuleSchemaMigration("sirh_hr", "classpath:db/migration/hr"),
             new ModuleSchemaMigration("sirh_contracts", "classpath:db/migration/contracts"),
             new ModuleSchemaMigration("sirh_health", "classpath:db/migration/health"),
+            new ModuleSchemaMigration("sirh_notifications", "classpath:db/migration/notifications"),
             new ModuleSchemaMigration("sirh_internal_life", "classpath:db/migration/internallife"));
 
     @Bean(name = "sirhFlywayMigrator")

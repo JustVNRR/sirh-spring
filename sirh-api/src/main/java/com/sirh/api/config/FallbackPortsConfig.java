@@ -1,10 +1,13 @@
 package com.sirh.api.config;
 
+import com.sirh.buildingblocks.application.DistributedJobLock;
 import com.sirh.buildingblocks.application.ports.ExpiringDocumentsPort;
 import com.sirh.buildingblocks.application.ports.HumanResourcesLookup;
 import com.sirh.buildingblocks.application.ports.NotificationLookup;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -58,6 +61,28 @@ public class FallbackPortsConfig {
     @ConditionalOnMissingBean(NotificationLookup.class)
     public NotificationLookup fallbackNotificationLookup() {
         return employeeId -> 0L;
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(NotificationPublisher.class)
+    public NotificationPublisher fallbackNotificationPublisher() {
+        return new NotificationPublisher() {
+            @Override
+            public NotificationPublishResult publish(PublishNotificationItem item) {
+                return new NotificationPublishResult(0, 0);
+            }
+
+            @Override
+            public NotificationPublishResult publishBatch(Collection<PublishNotificationItem> items) {
+                return new NotificationPublishResult(0, 0);
+            }
+        };
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(DistributedJobLock.class)
+    public DistributedJobLock fallbackDistributedJobLock() {
+        return resourceName -> Optional.of(() -> {});
     }
 
     @Bean

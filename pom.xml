@@ -52,6 +52,7 @@
         <module>modules/sirh-module-human-resources</module>
         <module>modules/sirh-module-contracts</module>
         <module>modules/sirh-module-health</module>
+        <module>modules/sirh-module-notifications</module>
         <module>modules/sirh-module-internal-life</module>
 
         <!-- Composition Root -->
@@ -103,6 +104,11 @@
             <dependency>
                 <groupId>com.sirh</groupId>
                 <artifactId>sirh-module-health</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sirh</groupId>
+                <artifactId>sirh-module-notifications</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

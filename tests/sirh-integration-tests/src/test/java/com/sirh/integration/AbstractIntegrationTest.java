@@ -58,7 +58,13 @@ public abstract class AbstractIntegrationTest {
 
     private static void createIsolatedSchemas() {
         List<String> schemas = List.of(
-                "sirh_identity", "sirh_organization", "sirh_hr", "sirh_contracts", "sirh_health", "sirh_internal_life");
+                "sirh_identity",
+                "sirh_organization",
+                "sirh_hr",
+                "sirh_contracts",
+                "sirh_health",
+                "sirh_notifications",
+                "sirh_internal_life");
         try (Connection conn = DriverManager.getConnection(
                         MARIADB.getJdbcUrl(), MARIADB.getUsername(), MARIADB.getPassword());
                 Statement stmt = conn.createStatement()) {
@@ -86,6 +92,8 @@ public abstract class AbstractIntegrationTest {
         registry.add("sirh.organization.seed-demo-data", () -> "true");
         registry.add("sirh.hr.seed-demo-data", () -> "true");
         registry.add("sirh.rate-limit.auth.max-requests", () -> "15");
+        registry.add("sirh.health.reminders.enabled", () -> "false");
+        registry.add("sirh.notifications.email-retry.enabled", () -> "false");
         registry.add("springdoc.swagger-ui.enabled", () -> "true");
     }
 
@@ -132,10 +140,23 @@ public abstract class AbstractIntegrationTest {
     public static class CapturingEmailService implements EmailService {
 
         private final List<EmailMessage> sent = new CopyOnWriteArrayList<>();
+        private volatile RuntimeException nextFailure;
 
         @Override
         public void send(EmailMessage message) {
+            RuntimeException failure = nextFailure;
+            if (failure != null) {
+                throw failure;
+            }
             sent.add(message);
+        }
+
+        public void failWith(RuntimeException failure) {
+            this.nextFailure = failure;
+        }
+
+        public void clearFailure() {
+            this.nextFailure = null;
         }
 
         public List<EmailMessage> getSent() {
@@ -143,6 +164,7 @@ public abstract class AbstractIntegrationTest {
         }
 
         public void clear() {
+            nextFailure = null;
             sent.clear();
         }
     }

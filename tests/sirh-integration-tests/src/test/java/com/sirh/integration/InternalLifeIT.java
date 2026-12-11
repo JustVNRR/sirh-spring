@@ -192,6 +192,19 @@ class InternalLifeIT extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IN_REVIEW"));
 
+        // Author receives an in-app RseUpdate notification
+        mockMvc.perform(get("/api/v1/notifications")
+                        .param("category", "rseUpdate")
+                        .header("Authorization", "Bearer " + employeeJwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].category").value("rseUpdate"))
+                .andExpect(jsonPath("$.items[0].referenceEntity").value("RseIdea"))
+                .andExpect(jsonPath("$.items[0].referenceId").value(ideaId))
+                .andExpect(jsonPath("$.items[0].emailSent").value(false))
+                .andExpect(jsonPath("$.items[0].isRead").value(false))
+                .andExpect(
+                        jsonPath("$.items[0].content").value(org.hamcrest.Matchers.containsString("En cours d'étude")));
+
         // Author now locked from editing (409) and deleting (403)
         mockMvc.perform(multipart("/api/v1/rse-ideas/" + ideaId)
                         .with(req -> {

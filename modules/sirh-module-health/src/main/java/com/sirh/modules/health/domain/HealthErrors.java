@@ -33,13 +33,4 @@ public final class HealthErrors {
         return DomainError.conflict(
                 "health.version_conflict", "The medical visit was modified concurrently; reload and retry");
     }
-
-    public static DomainError notificationNotFound() {
-        return DomainError.notFound("health.notification_not_found", "Notification not found");
-    }
-
-    public static DomainError notificationForbidden() {
-        return DomainError.forbidden(
-                "health.notification_forbidden", "You can only access or modify your own notifications");
-    }
 }

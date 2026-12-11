@@ -29,3 +29,15 @@ sirh:
     seed-demo-data: true
   hr:
     seed-demo-data: true
+  health:
+    reminders:
+      enabled: true
+      time-zone-id: Europe/Paris
+      run-at-hour-local: 4
+      run-at-minute-local: 0
+  notifications:
+    email-retry:
+      enabled: true
+      interval-seconds: 60
+      max-attempts: 5
+      batch-size: 50

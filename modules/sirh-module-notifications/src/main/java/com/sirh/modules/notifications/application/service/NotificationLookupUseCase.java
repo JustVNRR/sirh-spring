@@ -1,7 +1,7 @@
-package com.sirh.modules.health.application.service;
+package com.sirh.modules.notifications.application.service;
 
 import com.sirh.buildingblocks.application.ports.NotificationLookup;
-import com.sirh.modules.health.application.ports.NotificationRepository;
+import com.sirh.modules.notifications.application.ports.NotificationRepository;
 import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +19,6 @@ public class NotificationLookupUseCase implements NotificationLookup {
         if (employeeId == null) {
             return 0L;
         }
-        return notificationRepository.countUnreadByEmployeeId(employeeId);
+        return notificationRepository.countUnreadByRecipient(employeeId);
     }
 }

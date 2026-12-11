@@ -2,6 +2,7 @@ package com.sirh.modules.identity.infrastructure.persistence;
 
 import com.sirh.modules.identity.infrastructure.persistence.entity.PermissionJpaEntity;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,6 +14,8 @@ public interface SpringDataPermissionRepository extends JpaRepository<Permission
 
     @Query("select p.code from PermissionJpaEntity p where p.code in :codes")
     Set<String> findExistingCodes(Set<String> codes);
+
+    Optional<PermissionJpaEntity> findByCode(String code);
 
     boolean existsByCode(String code);
 }

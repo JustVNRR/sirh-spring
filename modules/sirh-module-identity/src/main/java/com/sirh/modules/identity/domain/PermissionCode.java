@@ -58,6 +58,8 @@ public final class PermissionCode {
     public static final String MEDICAL_VISITS_READ_SELF = "medical-visits:read:self";
     public static final String MEDICAL_VISITS_READ_ALL = "medical-visits:read:all";
     public static final String MEDICAL_VISITS_WRITE = "medical-visits:write";
+
+    // Notifications
     public static final String NOTIFICATIONS_READ_SELF = "notifications:read:self";
     public static final String NOTIFICATIONS_WRITE_SELF = "notifications:write:self";
 
@@ -135,8 +137,10 @@ public final class PermissionCode {
                 new Definition(MEDICAL_VISITS_READ_SELF, "Health", "Read own occupational medical visits"),
                 new Definition(MEDICAL_VISITS_READ_ALL, "Health", "Read all occupational medical visits"),
                 new Definition(MEDICAL_VISITS_WRITE, "Health", "Schedule, update and delete medical visits"),
-                new Definition(NOTIFICATIONS_READ_SELF, "Health", "Read own notifications"),
-                new Definition(NOTIFICATIONS_WRITE_SELF, "Health", "Mark read and delete own notifications"),
+
+                // Notifications
+                new Definition(NOTIFICATIONS_READ_SELF, "Notifications", "Read own notifications"),
+                new Definition(NOTIFICATIONS_WRITE_SELF, "Notifications", "Mark read and delete own notifications"),
 
                 // InternalLife
                 new Definition(COMMON_DOCS_READ, "InternalLife", "Read common intranet documents"),

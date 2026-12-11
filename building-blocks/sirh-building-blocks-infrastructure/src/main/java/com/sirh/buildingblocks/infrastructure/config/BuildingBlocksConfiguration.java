@@ -3,9 +3,11 @@ package com.sirh.buildingblocks.infrastructure.config;
 import com.sirh.buildingblocks.application.CurrentUser;
 import com.sirh.buildingblocks.application.CurrentUserProvider;
 import com.sirh.buildingblocks.application.DataProtectorService;
+import com.sirh.buildingblocks.application.DistributedJobLock;
 import com.sirh.buildingblocks.application.EmailService;
 import com.sirh.buildingblocks.application.FileStorageService;
 import com.sirh.buildingblocks.application.FileValidator;
+import com.sirh.buildingblocks.infrastructure.concurrency.MariaDbDistributedJobLock;
 import com.sirh.buildingblocks.infrastructure.crypto.AesGcmCryptoService;
 import com.sirh.buildingblocks.infrastructure.crypto.EncryptedStringAttributeConverter;
 import com.sirh.buildingblocks.infrastructure.crypto.EncryptionProperties;
@@ -16,6 +18,7 @@ import com.sirh.buildingblocks.infrastructure.storage.MagicBytesFileValidator;
 import com.sirh.buildingblocks.infrastructure.storage.StorageProperties;
 import java.nio.file.Path;
 import java.util.Optional;
+import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -69,6 +72,12 @@ public class BuildingBlocksConfiguration {
     public EmailService smtpEmailService(
             JavaMailSender mailSender, @Value("${sirh.mail.from:no-reply@sirh.local}") String fromAddress) {
         return new SmtpEmailService(mailSender, fromAddress);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(DistributedJobLock.class)
+    public DistributedJobLock distributedJobLock(DataSource dataSource) {
+        return new MariaDbDistributedJobLock(dataSource);
     }
 
     @Bean

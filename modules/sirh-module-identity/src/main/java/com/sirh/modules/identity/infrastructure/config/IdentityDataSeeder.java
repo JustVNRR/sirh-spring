@@ -67,9 +67,16 @@ public class IdentityDataSeeder implements ApplicationRunner {
 
     private void seedPermissions() {
         for (PermissionCode.Definition def : PermissionCode.allDefinitions()) {
-            if (!permissionRepository.existsByCode(def.code())) {
+            PermissionJpaEntity existing =
+                    permissionRepository.findByCode(def.code()).orElse(null);
+            if (existing == null) {
                 permissionRepository.save(
                         new PermissionJpaEntity(UuidV7Generator.nextId(), def.code(), def.module(), def.description()));
+            } else if (!def.module().equals(existing.getModule())
+                    || !def.description().equals(existing.getDescription())) {
+                existing.setModule(def.module());
+                existing.setDescription(def.description());
+                permissionRepository.save(existing);
             }
         }
     }
