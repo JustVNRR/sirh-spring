@@ -11,6 +11,10 @@
             <Package name="~com\.sirh\.api\..*"/>
         </Or>
     </Match>
+    <!-- Exclude CT_CONSTRUCTOR_THROW: Java 21 deprecates finalize() for removal (JEP 421) and -Werror forbids finalizer stubs -->
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
     <!-- Exclude generated / test classes -->
     <Match>
         <Class name="~.*Test$"/>
