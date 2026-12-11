@@ -8,6 +8,9 @@ import com.sirh.buildingblocks.application.PagedRequest;
 import com.sirh.buildingblocks.application.PagedResult;
 import com.sirh.buildingblocks.application.StorageScope;
 import com.sirh.buildingblocks.application.StoredFileMetadata;
+import com.sirh.buildingblocks.application.ports.NotificationCategories;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher.PublishNotificationItem;
 import com.sirh.buildingblocks.application.ports.OrganizationLookup;
 import com.sirh.modules.internallife.application.dto.InternalLifeDtos.DownloadedInternalFile;
 import com.sirh.modules.internallife.application.dto.InternalLifeDtos.RseAttachmentMetadata;
@@ -34,10 +37,14 @@ public class RseIdeaService {
 
     private static final Set<String> ALLOWED_EXTENSIONS = Set.of("pdf", "png", "jpg", "jpeg", "webp");
 
+    private static final int MAX_NOTIFICATION_SUBJECT_LENGTH = 200;
+    private static final int MAX_NOTIFICATION_CONTENT_LENGTH = 2000;
+
     private final RseIdeaRepository repository;
     private final OrganizationLookup organizationLookup;
     private final FileStorageService fileStorageService;
     private final FileValidator fileValidator;
+    private final NotificationPublisher notificationPublisher;
     private final Clock clock;
 
     public RseIdeaService(
@@ -45,11 +52,13 @@ public class RseIdeaService {
             OrganizationLookup organizationLookup,
             FileStorageService fileStorageService,
             FileValidator fileValidator,
+            NotificationPublisher notificationPublisher,
             Clock clock) {
         this.repository = repository;
         this.organizationLookup = organizationLookup;
         this.fileStorageService = fileStorageService;
         this.fileValidator = fileValidator;
+        this.notificationPublisher = notificationPublisher;
         this.clock = clock;
     }
 
@@ -170,7 +179,42 @@ public class RseIdeaService {
             throw new DomainException(InternalLifeErrors.invalidRseStatusTransition());
         }
         idea.treat(req.status(), req.hrComment(), actor.userId(), clock.instant());
-        return toResponse(repository.save(idea));
+        RseIdea saved = repository.save(idea);
+
+        String statusLabel =
+                switch (saved.getStatus()) {
+                    case IN_REVIEW -> "En cours d'étude";
+                    case TREATED -> "Traitée";
+                    case REJECTED -> "Refusée";
+                    default -> saved.getStatus().name();
+                };
+        String subject = truncateWithEllipsis(
+                "Mise à jour de votre idée RSE : " + saved.getTitle(), MAX_NOTIFICATION_SUBJECT_LENGTH);
+        String commentSuffix = (req.hrComment() == null || req.hrComment().isBlank())
+                ? ""
+                : " Commentaire RH : " + req.hrComment().trim();
+        String content = truncateWithEllipsis(
+                "Votre idée « " + saved.getTitle() + " » est passée au statut « " + statusLabel + " »." + commentSuffix,
+                MAX_NOTIFICATION_CONTENT_LENGTH);
+
+        notificationPublisher.publish(new PublishNotificationItem(
+                saved.getAuthorEmployeeId(),
+                NotificationCategories.RSE_UPDATE,
+                "RseIdea",
+                saved.getId(),
+                subject,
+                content,
+                null,
+                false));
+
+        return toResponse(saved);
+    }
+
+    private static String truncateWithEllipsis(String value, int maxLength) {
+        if (value.length() <= maxLength) {
+            return value;
+        }
+        return value.substring(0, maxLength - 3) + "...";
     }
 
     @Transactional

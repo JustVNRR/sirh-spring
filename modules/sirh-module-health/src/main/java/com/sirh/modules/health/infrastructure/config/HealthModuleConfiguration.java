@@ -1,38 +1,32 @@
 package com.sirh.modules.health.infrastructure.config;
 
-import com.sirh.buildingblocks.application.EmailService;
+import com.sirh.buildingblocks.application.DistributedJobLock;
 import com.sirh.buildingblocks.application.FileStorageService;
 import com.sirh.buildingblocks.application.FileValidator;
 import com.sirh.buildingblocks.application.ports.ExpiringDocumentsPort;
 import com.sirh.buildingblocks.application.ports.HumanResourcesLookup;
 import com.sirh.buildingblocks.application.ports.IdentityUserProvisioningService;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher;
 import com.sirh.modules.health.application.ports.MedicalVisitRepository;
-import com.sirh.modules.health.application.ports.NotificationRepository;
 import com.sirh.modules.health.application.service.DailyRegulatoryReminderService;
 import com.sirh.modules.health.application.service.MedicalVisitService;
-import com.sirh.modules.health.application.service.NotificationLookupUseCase;
-import com.sirh.modules.health.application.service.NotificationService;
 import com.sirh.modules.health.infrastructure.persistence.JpaMedicalVisitRepositoryAdapter;
-import com.sirh.modules.health.infrastructure.persistence.JpaNotificationRepositoryAdapter;
 import com.sirh.modules.health.infrastructure.persistence.SpringDataMedicalVisitRepository;
-import com.sirh.modules.health.infrastructure.persistence.SpringDataNotificationRepository;
 import com.sirh.modules.health.infrastructure.scheduler.DailyRegulatoryReminderScheduler;
 import java.time.Clock;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Configuration
+@EnableConfigurationProperties(HealthRemindersProperties.class)
 public class HealthModuleConfiguration {
 
     @Bean
     public MedicalVisitRepository medicalVisitRepository(SpringDataMedicalVisitRepository springRepo) {
         return new JpaMedicalVisitRepositoryAdapter(springRepo);
-    }
-
-    @Bean
-    public NotificationRepository notificationRepository(SpringDataNotificationRepository springRepo) {
-        return new JpaNotificationRepositoryAdapter(springRepo);
     }
 
     @Bean
@@ -45,38 +39,32 @@ public class HealthModuleConfiguration {
     }
 
     @Bean
-    public NotificationService notificationService(NotificationRepository notificationRepository, Clock clock) {
-        return new NotificationService(notificationRepository, clock);
-    }
-
-    @Bean
-    public NotificationLookupUseCase notificationLookupUseCase(NotificationRepository notificationRepository) {
-        return new NotificationLookupUseCase(notificationRepository);
-    }
-
-    @Bean
     public DailyRegulatoryReminderService dailyRegulatoryReminderService(
             MedicalVisitRepository medicalVisitRepository,
-            NotificationService notificationService,
+            NotificationPublisher notificationPublisher,
             ExpiringDocumentsPort expiringDocumentsPort,
             HumanResourcesLookup humanResourcesLookup,
             IdentityUserProvisioningService identityProvisioning,
-            EmailService emailService,
-            Clock clock) {
+            Clock clock,
+            HealthRemindersProperties remindersProperties,
+            PlatformTransactionManager transactionManager) {
         return new DailyRegulatoryReminderService(
                 medicalVisitRepository,
-                notificationService,
+                notificationPublisher,
                 expiringDocumentsPort,
                 humanResourcesLookup,
                 identityProvisioning,
-                emailService,
-                clock);
+                clock,
+                remindersProperties.resolveZoneId(),
+                new TransactionTemplate(transactionManager));
     }
 
     @Bean
     public DailyRegulatoryReminderScheduler dailyRegulatoryReminderScheduler(
             DailyRegulatoryReminderService reminderService,
-            @Value("${sirh.health.scheduler.enabled:true}") boolean enabled) {
-        return new DailyRegulatoryReminderScheduler(reminderService, enabled);
+            DistributedJobLock distributedJobLock,
+            HealthRemindersProperties remindersProperties,
+            Clock clock) {
+        return new DailyRegulatoryReminderScheduler(reminderService, distributedJobLock, remindersProperties, clock);
     }
 }

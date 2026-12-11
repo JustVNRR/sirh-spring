@@ -3,6 +3,7 @@ package com.sirh.modules.internallife.infrastructure.config;
 import com.sirh.buildingblocks.application.FileStorageService;
 import com.sirh.buildingblocks.application.FileValidator;
 import com.sirh.buildingblocks.application.ports.HumanResourcesLookup;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher;
 import com.sirh.buildingblocks.application.ports.OrganizationLookup;
 import com.sirh.modules.internallife.application.ports.CommonDocumentRepository;
 import com.sirh.modules.internallife.application.ports.OnboardingQuizAttemptRepository;
@@ -81,8 +82,10 @@ public class InternalLifeModuleConfiguration {
             OrganizationLookup organizationLookup,
             FileStorageService fileStorageService,
             FileValidator fileValidator,
+            NotificationPublisher notificationPublisher,
             Clock clock) {
-        return new RseIdeaService(repository, organizationLookup, fileStorageService, fileValidator, clock);
+        return new RseIdeaService(
+                repository, organizationLookup, fileStorageService, fileValidator, notificationPublisher, clock);
     }
 
     @Bean

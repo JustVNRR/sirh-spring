@@ -259,8 +259,12 @@ Authorization: Bearer {{accessToken}}
 GET {{baseUrl}}/api/v1/medical-visits/{{medicalVisitId}}/convocation-file
 Authorization: Bearer {{accessToken}}
 
-### 33. List My Notifications (ABAC Self)
+### 33. List My Notifications (ABAC Self — categories: medicalVisitReminder, documentExpiryAlert, rseUpdate, system)
 GET {{baseUrl}}/api/v1/notifications?isRead=false&page=1&pageSize=20
+Authorization: Bearer {{accessToken}}
+
+### 33b. Filter My Notifications by Category (e.g. rseUpdate)
+GET {{baseUrl}}/api/v1/notifications?category=rseUpdate&page=1&pageSize=20
 Authorization: Bearer {{accessToken}}
 
 ### 34. Get Unread Notifications Count

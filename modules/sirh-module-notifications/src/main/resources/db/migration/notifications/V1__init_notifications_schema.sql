@@ -1,0 +1,27 @@
+-- SIRH Module Notifications — Initial MariaDB 11 Schema (sirh_notifications)
+CREATE TABLE notifications (
+    id CHAR(36) NOT NULL,
+    recipient_employee_id CHAR(36) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    reference_entity VARCHAR(100) NULL,
+    reference_id CHAR(36) NULL,
+    subject VARCHAR(200) NOT NULL,
+    content VARCHAR(2000) NOT NULL,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    read_at_utc DATETIME(6) NULL,
+    email_sent BOOLEAN NOT NULL DEFAULT FALSE,
+    recipient_email VARCHAR(254) NULL,
+    email_status VARCHAR(20) NOT NULL DEFAULT 'NOT_REQUESTED',
+    email_attempt_count INT NOT NULL DEFAULT 0,
+    email_last_error VARCHAR(500) NULL,
+    email_sent_at_utc DATETIME(6) NULL,
+    created_at_utc DATETIME(6) NOT NULL,
+    created_by VARCHAR(150) NOT NULL,
+    updated_at_utc DATETIME(6) NOT NULL,
+    updated_by VARCHAR(150) NOT NULL,
+    row_version BIGINT NOT NULL DEFAULT 0,
+    CONSTRAINT pk_notifications PRIMARY KEY (id),
+    INDEX idx_notif_recipient_read_created (recipient_employee_id, is_read, created_at_utc),
+    INDEX idx_notif_recipient_cat (recipient_employee_id, category),
+    INDEX idx_notif_email_retry (email_status, email_attempt_count, created_at_utc)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

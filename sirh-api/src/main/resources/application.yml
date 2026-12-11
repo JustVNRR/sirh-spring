@@ -70,5 +70,14 @@ sirh:
   hr:
     seed-demo-data: false
   health:
-    scheduler:
-      enabled: ${SIRH_HEALTH_SCHEDULER_ENABLED:true}
+    reminders:
+      enabled: ${SIRH_HEALTH_REMINDERS_ENABLED:${SIRH_HEALTH_SCHEDULER_ENABLED:true}}
+      time-zone-id: ${SIRH_HEALTH_REMINDERS_TIMEZONE:Europe/Paris}
+      run-at-hour-local: ${SIRH_HEALTH_REMINDERS_HOUR:4}
+      run-at-minute-local: ${SIRH_HEALTH_REMINDERS_MINUTE:0}
+  notifications:
+    email-retry:
+      enabled: ${SIRH_NOTIFICATIONS_EMAIL_RETRY_ENABLED:true}
+      interval-seconds: ${SIRH_NOTIFICATIONS_EMAIL_RETRY_INTERVAL_SECONDS:60}
+      max-attempts: ${SIRH_NOTIFICATIONS_EMAIL_RETRY_MAX_ATTEMPTS:5}
+      batch-size: ${SIRH_NOTIFICATIONS_EMAIL_RETRY_BATCH_SIZE:50}

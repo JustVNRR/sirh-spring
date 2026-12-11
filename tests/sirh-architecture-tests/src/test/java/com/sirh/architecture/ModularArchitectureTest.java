@@ -16,8 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 class ModularArchitectureTest {
 
-    private static final List<String> BUSINESS_MODULES =
-            List.of("identity", "organization", "humanresources", "contracts", "health", "internallife");
+    private static final List<String> BUSINESS_MODULES = List.of(
+            "identity", "organization", "humanresources", "contracts", "health", "notifications", "internallife");
 
     private static JavaClasses importedClasses;
 

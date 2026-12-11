@@ -10,16 +10,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.sirh.buildingblocks.application.DistributedJobLock;
+import com.sirh.buildingblocks.application.ports.NotificationCategories;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher.NotificationPublishResult;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher.PublishNotificationItem;
 import com.sirh.modules.health.application.dto.HealthDtos.DailyReminderSummary;
 import com.sirh.modules.health.application.service.DailyRegulatoryReminderService;
+import com.sirh.modules.notifications.application.dto.NotificationDtos.EmailRetryRunSummary;
+import com.sirh.modules.notifications.application.service.NotificationEmailRetryService;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 
 class HealthAndNotificationsIT extends AbstractIntegrationTest {
 
@@ -29,6 +39,15 @@ class HealthAndNotificationsIT extends AbstractIntegrationTest {
 
     @Autowired
     private DailyRegulatoryReminderService dailyRegulatoryReminderService;
+
+    @Autowired
+    private NotificationPublisher notificationPublisher;
+
+    @Autowired
+    private NotificationEmailRetryService notificationEmailRetryService;
+
+    @Autowired
+    private DistributedJobLock distributedJobLock;
 
     @Test
     void medicalVisitsAbacSecrecySchedulerIdempotencyAndNotificationsLifecycle() throws Exception {
@@ -99,16 +118,44 @@ class HealthAndNotificationsIT extends AbstractIntegrationTest {
         DailyReminderSummary firstRun = dailyRegulatoryReminderService.runDailyChecks();
         assertThat(firstRun.medicalVisitRemindersSent()).isGreaterThanOrEqualTo(1);
         assertThat(firstRun.document7DayRemindersSent()).isGreaterThanOrEqualTo(1);
+        assertThat(firstRun.notificationsCreated()).isGreaterThanOrEqualTo(2);
+        assertThat(firstRun.emailsSent()).isGreaterThanOrEqualTo(2);
 
         DailyReminderSummary secondRun = dailyRegulatoryReminderService.runDailyChecks();
         assertThat(secondRun.medicalVisitRemindersSent()).isZero();
         assertThat(secondRun.document7DayRemindersSent()).isZero();
         assertThat(secondRun.document30DayRemindersSent()).isZero();
 
-        // 6. Verify /api/v1/auth/me reflects real unread notification count + /api/v1/notifications lifecycle
+        // 6. Verify /api/v1/auth/me reflects real unread notification count + exact NotificationDto contract
         mockMvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + employeeJwt))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.unreadNotificationsCount").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)));
+
+        // Category query param accepts camelCase and case-insensitive values; invalid returns 400
+        mockMvc.perform(get("/api/v1/notifications")
+                        .param("category", "documentExpiryAlert")
+                        .header("Authorization", "Bearer " + employeeJwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].category").value("documentExpiryAlert"))
+                .andExpect(jsonPath("$.items[0].recipientEmployeeId").value(DEMO_EMPLOYEE_ID))
+                .andExpect(jsonPath("$.items[0].referenceEntity").value("RqthCertificate"))
+                .andExpect(jsonPath("$.items[0].subject").isString())
+                .andExpect(jsonPath("$.items[0].content").isString())
+                .andExpect(jsonPath("$.items[0].isRead").value(false))
+                .andExpect(jsonPath("$.items[0].emailSent").value(true));
+
+        mockMvc.perform(get("/api/v1/notifications")
+                        .param("category", "MEDICAL_VISIT_REMINDER")
+                        .header("Authorization", "Bearer " + employeeJwt))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].category").value("medicalVisitReminder"))
+                .andExpect(jsonPath("$.items[0].content")
+                        .value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("UTC"))));
+
+        mockMvc.perform(get("/api/v1/notifications")
+                        .param("category", "unknownCategory")
+                        .header("Authorization", "Bearer " + employeeJwt))
+                .andExpect(status().isBadRequest());
 
         MvcResult notifListRes = mockMvc.perform(get("/api/v1/notifications")
                         .param("isRead", "false")
@@ -142,7 +189,7 @@ class HealthAndNotificationsIT extends AbstractIntegrationTest {
                         .header("Authorization", "Bearer " + employeeJwt))
                 .andExpect(status().isNoContent());
 
-        // 7. Optimistic locking on PUT + attach medical report + cleanup DELETE
+        // 7. Optimistic locking on PUT + cleanup DELETE
         MockMultipartFile report =
                 new MockMultipartFile("reportFile", "rapport.pdf", "application/pdf", VALID_PDF_BYTES);
         mockMvc.perform(multipart("/api/v1/medical-visits/" + visitId)
@@ -160,5 +207,97 @@ class HealthAndNotificationsIT extends AbstractIntegrationTest {
 
         mockMvc.perform(delete("/api/v1/medical-visits/" + visitId).header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void persistFirstAndEmailRetryRecoversAfterTransientSmtpOutage() throws Exception {
+        String employeeJwt = loginAccessToken("employe.rh@nova-conseil.fr", "SirhDemo123!");
+        UUID employeeId = UUID.fromString(DEMO_EMPLOYEE_ID);
+        UUID refId = UUID.randomUUID();
+
+        // 1. Simulate SMTP failure during initial publish
+        capturingEmailService.failWith(new IllegalStateException("Simulated SMTP outage"));
+        NotificationPublishResult publishResult = notificationPublisher.publish(new PublishNotificationItem(
+                employeeId,
+                NotificationCategories.SYSTEM,
+                "SystemAlert",
+                refId,
+                "Notification avec retry SMTP",
+                "Cet e-mail doit être réessayé après reprise SMTP.",
+                "employe.rh@nova-conseil.fr",
+                true));
+        assertThat(publishResult.notificationsCreated()).isEqualTo(1);
+        assertThat(publishResult.emailsSent()).isZero();
+
+        // Notification is persisted in-app despite SMTP failure, with emailSent=false
+        MvcResult beforeRetryRes = mockMvc.perform(get("/api/v1/notifications")
+                        .param("category", "system")
+                        .header("Authorization", "Bearer " + employeeJwt))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode createdNode = findNotificationByReferenceId(
+                objectMapper
+                        .readTree(beforeRetryRes.getResponse().getContentAsString())
+                        .get("items"),
+                refId.toString());
+        assertThat(createdNode).isNotNull();
+        assertThat(createdNode.get("emailSent").asBoolean()).isFalse();
+        String notifId = createdNode.get("id").asString();
+
+        // 2. Restore SMTP and run retry job
+        capturingEmailService.clearFailure();
+        EmailRetryRunSummary retrySummary = notificationEmailRetryService.runRetry();
+        assertThat(retrySummary.succeeded()).isGreaterThanOrEqualTo(1);
+        assertThat(capturingEmailService.getSent())
+                .anySatisfy(email -> assertThat(email.subject()).isEqualTo("Notification avec retry SMTP"));
+
+        // Verify notification now reflects emailSent=true
+        MvcResult afterRetryRes = mockMvc.perform(get("/api/v1/notifications")
+                        .param("category", "system")
+                        .header("Authorization", "Bearer " + employeeJwt))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode retriedNode = findNotificationByReferenceId(
+                objectMapper
+                        .readTree(afterRetryRes.getResponse().getContentAsString())
+                        .get("items"),
+                refId.toString());
+        assertThat(retriedNode).isNotNull();
+        assertThat(retriedNode.get("emailSent").asBoolean()).isTrue();
+
+        // Cleanup
+        mockMvc.perform(delete("/api/v1/notifications/" + notifId).header("Authorization", "Bearer " + employeeJwt))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void mariaDbDistributedJobLockPreventsConcurrentAcquisition() {
+        String resource = "sirh:it:distributed-lock-test";
+        Optional<DistributedJobLock.LockHandle> firstLock = distributedJobLock.tryAcquire(resource);
+        assertThat(firstLock).isPresent();
+
+        try {
+            Optional<DistributedJobLock.LockHandle> secondLock = distributedJobLock.tryAcquire(resource);
+            assertThat(secondLock).isEmpty();
+        } finally {
+            firstLock.get().close();
+        }
+
+        Optional<DistributedJobLock.LockHandle> reacquired = distributedJobLock.tryAcquire(resource);
+        assertThat(reacquired).isPresent();
+        reacquired.get().close();
+    }
+
+    private static JsonNode findNotificationByReferenceId(JsonNode items, String referenceId) {
+        if (items == null || !items.isArray()) {
+            return null;
+        }
+        for (JsonNode item : items) {
+            if (item.hasNonNull("referenceId")
+                    && referenceId.equals(item.get("referenceId").asString())) {
+                return item;
+            }
+        }
+        return null;
     }
 }

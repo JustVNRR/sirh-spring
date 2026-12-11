@@ -21,12 +21,13 @@ A frontend-agnostic, production-grade Human Resources Information System (SIRH) 
 | `sirh-module-organization` | `sirh_organization` | Companies (SIRET Luhn validation), Locations, Contract Types (system & custom), Department referentials |
 | `sirh-module-human-resources` | `sirh_hr` | Employees, encrypted PII & emergency contacts, Positions & reporting lines, Employee administrative dossier (RQTH / Resident Permits) |
 | `sirh-module-contracts` | `sirh_contracts` | Contract templates, 100% native Java PDF generation, employment contracts lifecycle, Job Sheets |
-| `sirh-module-health` | `sirh_health` | Occupational medical visits (medical confidentiality), daily regulatory reminder jobs, user notification center |
+| `sirh-module-health` | `sirh_health` | Occupational medical visits (medical confidentiality), daily regulatory reminder jobs |
+| `sirh-module-notifications` | `sirh_notifications` | Dedicated personal notification center, persist-first SMTP dispatch & background retry, `NotificationPublisher` contract |
 | `sirh-module-internal-life` | `sirh_internal_life` | Common documents & welcome kits, CSE staff representatives directory, RSE idea box, structured onboarding quizzes |
 
 ### Key Security & Reliability Features
 
-- **Default-Deny + RBAC/ABAC**: Every non-public endpoint requires a valid HMAC-SHA256 JWT (15 min TTL). Resource-level ABAC rules enforce strict Self / Direct Manager / HR+ isolation and anti-privilege escalation across all 6 modules.
+- **Default-Deny + RBAC/ABAC**: Every non-public endpoint requires a valid HMAC-SHA256 JWT (15 min TTL). Resource-level ABAC rules enforce strict Self / Direct Manager / HR+ isolation and anti-privilege escalation across all 7 modules.
 - **Defensive HTTP Pipeline**: `CorrelationIdFilter` (`X-Correlation-Id` in headers & MDC JSON logs), `SecurityHeadersFilter` (`nosniff`, `DENY`, `no-referrer`, strict `Permissions-Policy` & `CSP`), Bucket4j IP rate limiting on `/api/v1/auth/*` (HTTP 429), and native Spring RFC 9457 `ProblemDetail` error handling.
 - **AES-256-GCM at Rest**: Sensitive employee documents (`StorageScope.EMPLOYEE_SENSITIVE`) and PII columns (`nationalId`, `EmergencyContact`) are encrypted with a dedicated master key (`sirh.encryption.master-key`) distinct from the JWT signing key (`sirh.jwt.signing-key`).
 - **Magic-Bytes Upload Validation**: Every multipart file upload is validated against size limits (20 MB max), allowed extensions, and real binary signatures (`%PDF-`, PNG, JPEG, WebP).
@@ -173,17 +174,18 @@ CI continuously runs Spotless, `-Werror`, SpotBugs, full `mvn verify`, blocking 
 sirh-spring/
 ├── pom.xml                                        # Parent POM (Java 21, Spring Boot 4.2.0 BOM, quality plugins)
 ├── docker-compose.yml                             # MariaDB 11 + Mailpit (+ optional "azure" profile with Azurite)
-├── docker/mariadb/init-schemas.sql                # 6 isolated MariaDB schemas + app privileges
+├── docker/mariadb/init-schemas.sql                # 7 isolated MariaDB schemas + app privileges
 ├── building-blocks/
 │   ├── sirh-building-blocks-domain/               # BaseEntity, AuditableEntity, UuidV7, Result/DomainError, Slug, SIRET
 │   ├── sirh-building-blocks-application/          # CurrentUser, PagedResult, FileStorageService, inter-module ports
-│   └── sirh-building-blocks-infrastructure/       # AesGcmCryptoService, Local & AzureBlob FileStorage, MagicBytes, SMTP
+│   └── sirh-building-blocks-infrastructure/       # AesGcmCryptoService, Local & AzureBlob FileStorage, MagicBytes, SMTP, MariaDB lock
 ├── modules/
 │   ├── sirh-module-identity/                      # Schema: sirh_identity
 │   ├── sirh-module-organization/                  # Schema: sirh_organization
 │   ├── sirh-module-human-resources/               # Schema: sirh_hr
 │   ├── sirh-module-contracts/                     # Schema: sirh_contracts
 │   ├── sirh-module-health/                        # Schema: sirh_health
+│   ├── sirh-module-notifications/                 # Schema: sirh_notifications
 │   └── sirh-module-internal-life/                 # Schema: sirh_internal_life
 ├── sirh-api/                                      # Spring Boot composition root, Security, Filters, OpenAPI, sirh.http
 └── tests/

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.sirh.buildingblocks.application.CurrentUser;
@@ -15,6 +16,10 @@ import com.sirh.buildingblocks.application.PagedRequest;
 import com.sirh.buildingblocks.application.PagedResult;
 import com.sirh.buildingblocks.application.StorageScope;
 import com.sirh.buildingblocks.application.StoredFileMetadata;
+import com.sirh.buildingblocks.application.ports.NotificationCategories;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher.NotificationPublishResult;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher.PublishNotificationItem;
 import com.sirh.buildingblocks.application.ports.OrganizationLookup;
 import com.sirh.buildingblocks.application.ports.OrganizationLookup.ContractTypeSummary;
 import com.sirh.modules.internallife.application.dto.InternalLifeDtos.CommonDocumentResponse;
@@ -34,6 +39,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class InternalLifeServicesTest {
 
@@ -151,9 +157,12 @@ class InternalLifeServicesTest {
         OrganizationLookup org = mock(OrganizationLookup.class);
         FileStorageService storage = mock(FileStorageService.class);
         FileValidator validator = mock(FileValidator.class);
+        NotificationPublisher notificationPublisher = mock(NotificationPublisher.class);
         Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneOffset.UTC);
 
-        RseIdeaService service = new RseIdeaService(repo, org, storage, validator, clock);
+        when(notificationPublisher.publish(any())).thenReturn(new NotificationPublishResult(1, 0));
+
+        RseIdeaService service = new RseIdeaService(repo, org, storage, validator, notificationPublisher, clock);
 
         UUID authorEmpId = UUID.randomUUID();
         UUID otherEmpId = UUID.randomUUID();
@@ -181,9 +190,18 @@ class InternalLifeServicesTest {
         assertThatThrownBy(() -> service.updateByAuthor(intruder, idea.getId(), null, "X", "Y", 0L, null, null))
                 .isInstanceOf(DomainException.class);
 
-        // HR transitions to IN_REVIEW
+        // HR transitions to IN_REVIEW and notifies author
         service.treat(hr, idea.getId(), new TreatRseIdeaRequest(RseIdeaStatus.IN_REVIEW, "À l'étude"));
         assertThat(idea.getStatus()).isEqualTo(RseIdeaStatus.IN_REVIEW);
+        ArgumentCaptor<PublishNotificationItem> notifCaptor = ArgumentCaptor.forClass(PublishNotificationItem.class);
+        verify(notificationPublisher).publish(notifCaptor.capture());
+        PublishNotificationItem published = notifCaptor.getValue();
+        assertThat(published.recipientEmployeeId()).isEqualTo(authorEmpId);
+        assertThat(published.category()).isEqualTo(NotificationCategories.RSE_UPDATE);
+        assertThat(published.referenceEntity()).isEqualTo("RseIdea");
+        assertThat(published.referenceId()).isEqualTo(idea.getId());
+        assertThat(published.sendEmail()).isFalse();
+        assertThat(published.content()).contains("En cours d'étude").contains("À l'étude");
 
         // Author can no longer edit or delete once IN_REVIEW
         assertThatThrownBy(() -> service.updateByAuthor(author, idea.getId(), null, "Edit", "Desc", 0L, null, null))

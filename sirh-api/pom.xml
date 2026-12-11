@@ -52,6 +52,10 @@
         </dependency>
         <dependency>
             <groupId>com.sirh</groupId>
+            <artifactId>sirh-module-notifications</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sirh</groupId>
             <artifactId>sirh-module-internal-life</artifactId>
         </dependency>
 
