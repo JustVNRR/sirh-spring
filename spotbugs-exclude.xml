@@ -15,6 +15,11 @@
     <Match>
         <Bug pattern="CT_CONSTRUCTOR_THROW"/>
     </Match>
+    <!-- CorrelationIdFilter validates X-Correlation-Id strictly against ^[a-zA-Z0-9._-]{1,64}$ before echoing it -->
+    <Match>
+        <Class name="com.sirh.api.filter.CorrelationIdFilter"/>
+        <Bug pattern="HRS_REQUEST_PARAMETER_TO_HTTP_HEADER"/>
+    </Match>
     <!-- Exclude generated / test classes -->
     <Match>
         <Class name="~.*Test$"/>
