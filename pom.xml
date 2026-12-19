@@ -25,16 +25,16 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <uuid-creator.version>6.1.1</uuid-creator.version>
-        <nimbus-jose-jwt.version>10.11</nimbus-jose-jwt.version>
+        <nimbus-jose-jwt.version>10.11.1</nimbus-jose-jwt.version>
         <bucket4j.version>8.23.0</bucket4j.version>
-        <springdoc.version>3.2.1</springdoc.version>
+        <springdoc.version>3.3.0</springdoc.version>
         <logstash-logback.version>9.0</logstash-logback.version>
         <archunit.version>1.5.1</archunit.version>
-        <pebble.version>4.2.0</pebble.version>
+        <pebble.version>4.2.1</pebble.version>
         <commonmark.version>0.33.0</commonmark.version>
         <openhtmltopdf.version>1.0.10</openhtmltopdf.version>
-        <azure-storage-blob.version>12.37.2</azure-storage-blob.version>
-        <azure-identity.version>1.19.0</azure-identity.version>
+        <azure-storage-blob.version>12.37.3</azure-storage-blob.version>
+        <azure-identity.version>1.19.1</azure-identity.version>
 
         <spotless-maven-plugin.version>2.44.4</spotless-maven-plugin.version>
         <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
