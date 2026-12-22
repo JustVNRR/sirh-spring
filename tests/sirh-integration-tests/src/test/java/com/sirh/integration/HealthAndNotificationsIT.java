@@ -15,7 +15,7 @@ import com.sirh.buildingblocks.application.ports.NotificationCategories;
 import com.sirh.buildingblocks.application.ports.NotificationPublisher;
 import com.sirh.buildingblocks.application.ports.NotificationPublisher.NotificationPublishResult;
 import com.sirh.buildingblocks.application.ports.NotificationPublisher.PublishNotificationItem;
-import com.sirh.modules.health.application.dto.HealthDtos.DailyReminderSummary;
+import com.sirh.modules.health.application.dto.HealthDtos.ReminderRunSummary;
 import com.sirh.modules.health.application.service.DailyRegulatoryReminderService;
 import com.sirh.modules.notifications.application.dto.NotificationDtos.EmailRetryRunSummary;
 import com.sirh.modules.notifications.application.service.NotificationEmailRetryService;
@@ -115,16 +115,16 @@ class HealthAndNotificationsIT extends AbstractIntegrationTest {
                 .andExpect(status().isCreated());
 
         // 5. Run daily reminder job -> 1st run sends visit + J-7 RQTH alerts; 2nd run is strictly idempotent (0)
-        DailyReminderSummary firstRun = dailyRegulatoryReminderService.runDailyChecks();
+        ReminderRunSummary firstRun = dailyRegulatoryReminderService.runDailyChecks();
         assertThat(firstRun.medicalVisitRemindersSent()).isGreaterThanOrEqualTo(1);
-        assertThat(firstRun.document7DayRemindersSent()).isGreaterThanOrEqualTo(1);
+        assertThat(firstRun.documentExpiryAlertsSent()).isGreaterThanOrEqualTo(1);
         assertThat(firstRun.notificationsCreated()).isGreaterThanOrEqualTo(2);
         assertThat(firstRun.emailsSent()).isGreaterThanOrEqualTo(2);
 
-        DailyReminderSummary secondRun = dailyRegulatoryReminderService.runDailyChecks();
+        ReminderRunSummary secondRun = dailyRegulatoryReminderService.runDailyChecks();
         assertThat(secondRun.medicalVisitRemindersSent()).isZero();
-        assertThat(secondRun.document7DayRemindersSent()).isZero();
-        assertThat(secondRun.document30DayRemindersSent()).isZero();
+        assertThat(secondRun.documentExpiryAlertsSent()).isZero();
+        assertThat(secondRun.notificationsCreated()).isZero();
 
         // 6. Verify /api/v1/auth/me reflects real unread notification count + exact NotificationDto contract
         mockMvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + employeeJwt))

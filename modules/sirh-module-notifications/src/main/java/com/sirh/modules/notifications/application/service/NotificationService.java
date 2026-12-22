@@ -75,6 +75,7 @@ public class NotificationService {
     private Notification findOwnedOrThrow(CurrentUser actor, UUID id) {
         Notification notification = notificationRepository
                 .findById(id)
+                .filter(Notification::isVisibleInApp)
                 .orElseThrow(() -> new DomainException(NotificationErrors.notificationNotFound()));
         if (actor.employeeId() == null || !actor.employeeId().equals(notification.getRecipientEmployeeId())) {
             throw new DomainException(NotificationErrors.notificationForbidden());

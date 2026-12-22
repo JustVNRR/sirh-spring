@@ -44,6 +44,13 @@ public class JpaMedicalVisitRepositoryAdapter implements MedicalVisitRepository 
     }
 
     @Override
+    public List<MedicalVisit> findUpcomingOpenVisits(Instant fromUtc, Instant toUtc) {
+        return springRepo.findUpcomingOpenVisits(fromUtc, toUtc).stream()
+                .map(JpaMedicalVisitRepositoryAdapter::toDomain)
+                .toList();
+    }
+
+    @Override
     public MedicalVisit save(MedicalVisit visit) {
         MedicalVisitJpaEntity entity = springRepo.findById(visit.getId()).orElseGet(MedicalVisitJpaEntity::new);
         entity.setId(visit.getId());

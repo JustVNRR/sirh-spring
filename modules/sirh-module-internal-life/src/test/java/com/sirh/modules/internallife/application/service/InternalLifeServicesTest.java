@@ -16,10 +16,10 @@ import com.sirh.buildingblocks.application.PagedRequest;
 import com.sirh.buildingblocks.application.PagedResult;
 import com.sirh.buildingblocks.application.StorageScope;
 import com.sirh.buildingblocks.application.StoredFileMetadata;
-import com.sirh.buildingblocks.application.ports.NotificationCategories;
+import com.sirh.buildingblocks.application.ports.NotificationEventTypes;
 import com.sirh.buildingblocks.application.ports.NotificationPublisher;
 import com.sirh.buildingblocks.application.ports.NotificationPublisher.NotificationPublishResult;
-import com.sirh.buildingblocks.application.ports.NotificationPublisher.PublishNotificationItem;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher.PublishEventNotificationRequest;
 import com.sirh.buildingblocks.application.ports.OrganizationLookup;
 import com.sirh.buildingblocks.application.ports.OrganizationLookup.ContractTypeSummary;
 import com.sirh.modules.internallife.application.dto.InternalLifeDtos.CommonDocumentResponse;
@@ -160,7 +160,7 @@ class InternalLifeServicesTest {
         NotificationPublisher notificationPublisher = mock(NotificationPublisher.class);
         Clock clock = Clock.fixed(Instant.parse("2026-12-01T10:00:00Z"), ZoneOffset.UTC);
 
-        when(notificationPublisher.publish(any())).thenReturn(new NotificationPublishResult(1, 0));
+        when(notificationPublisher.publishEvent(any())).thenReturn(new NotificationPublishResult(1, 0));
 
         RseIdeaService service = new RseIdeaService(repo, org, storage, validator, notificationPublisher, clock);
 
@@ -193,14 +193,14 @@ class InternalLifeServicesTest {
         // HR transitions to IN_REVIEW and notifies author
         service.treat(hr, idea.getId(), new TreatRseIdeaRequest(RseIdeaStatus.IN_REVIEW, "À l'étude"));
         assertThat(idea.getStatus()).isEqualTo(RseIdeaStatus.IN_REVIEW);
-        ArgumentCaptor<PublishNotificationItem> notifCaptor = ArgumentCaptor.forClass(PublishNotificationItem.class);
-        verify(notificationPublisher).publish(notifCaptor.capture());
-        PublishNotificationItem published = notifCaptor.getValue();
-        assertThat(published.recipientEmployeeId()).isEqualTo(authorEmpId);
-        assertThat(published.category()).isEqualTo(NotificationCategories.RSE_UPDATE);
+        ArgumentCaptor<PublishEventNotificationRequest> notifCaptor =
+                ArgumentCaptor.forClass(PublishEventNotificationRequest.class);
+        verify(notificationPublisher).publishEvent(notifCaptor.capture());
+        PublishEventNotificationRequest published = notifCaptor.getValue();
+        assertThat(published.eventType()).isEqualTo(NotificationEventTypes.RSE_IDEA_STATUS_CHANGED);
+        assertThat(published.subjectEmployeeId()).isEqualTo(authorEmpId);
         assertThat(published.referenceEntity()).isEqualTo("RseIdea");
         assertThat(published.referenceId()).isEqualTo(idea.getId());
-        assertThat(published.sendEmail()).isFalse();
         assertThat(published.content()).contains("En cours d'étude").contains("À l'étude");
 
         // Author can no longer edit or delete once IN_REVIEW

@@ -11,7 +11,10 @@ import com.sirh.modules.identity.domain.IdentityUser;
 import com.sirh.modules.identity.domain.PasswordPolicy;
 import com.sirh.modules.identity.domain.RoleCode;
 import java.time.Clock;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -122,10 +125,38 @@ public class IdentityUserProvisioningUseCase implements IdentityUserProvisioning
         if (roleCodes == null || roleCodes.isEmpty()) {
             return java.util.List.of();
         }
+        Set<String> normalized = roleCodes.stream()
+                .filter(c -> c != null && !c.isBlank())
+                .map(c -> c.trim().toUpperCase(Locale.ROOT))
+                .collect(Collectors.toSet());
+        if (normalized.isEmpty()) {
+            return java.util.List.of();
+        }
         return userRepository.findAllActive().stream()
-                .filter(u -> u.getRoles().stream().map(RoleCode::name).anyMatch(roleCodes::contains))
+                .filter(u -> u.getRoles().stream().map(RoleCode::name).anyMatch(normalized::contains))
                 .map(u -> new UserRecipient(u.getId(), u.getEmployeeId(), u.getEmail()))
                 .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> resolveRoleCodes(Collection<String> rawRoleCodes) {
+        if (rawRoleCodes == null || rawRoleCodes.isEmpty()) {
+            return List.of();
+        }
+        Set<String> resolved = new HashSet<>();
+        for (String code : rawRoleCodes) {
+            if (code == null || code.isBlank()) {
+                throw new DomainException(DomainError.validation(
+                        "identity.invalid_role", "Target role codes cannot contain empty values."));
+            }
+            String trimmed = code.trim();
+            RoleCode role = RoleCode.fromCode(trimmed)
+                    .orElseThrow(() -> new DomainException(
+                            DomainError.validation("identity.invalid_role", "Unknown role code: " + trimmed)));
+            resolved.add(role.name());
+        }
+        return resolved.stream().sorted().toList();
     }
 
     private static Set<RoleCode> parseRoleCodes(Set<String> roleCodes) {

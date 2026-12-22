@@ -5,7 +5,7 @@ import com.sirh.buildingblocks.application.FileStorageService;
 import com.sirh.buildingblocks.application.FileValidator;
 import com.sirh.buildingblocks.application.ports.ExpiringDocumentsPort;
 import com.sirh.buildingblocks.application.ports.HumanResourcesLookup;
-import com.sirh.buildingblocks.application.ports.IdentityUserProvisioningService;
+import com.sirh.buildingblocks.application.ports.NotificationPolicyLookup;
 import com.sirh.buildingblocks.application.ports.NotificationPublisher;
 import com.sirh.modules.health.application.ports.MedicalVisitRepository;
 import com.sirh.modules.health.application.service.DailyRegulatoryReminderService;
@@ -42,18 +42,18 @@ public class HealthModuleConfiguration {
     public DailyRegulatoryReminderService dailyRegulatoryReminderService(
             MedicalVisitRepository medicalVisitRepository,
             NotificationPublisher notificationPublisher,
+            NotificationPolicyLookup policyLookup,
             ExpiringDocumentsPort expiringDocumentsPort,
             HumanResourcesLookup humanResourcesLookup,
-            IdentityUserProvisioningService identityProvisioning,
             Clock clock,
             HealthRemindersProperties remindersProperties,
             PlatformTransactionManager transactionManager) {
         return new DailyRegulatoryReminderService(
                 medicalVisitRepository,
                 notificationPublisher,
+                policyLookup,
                 expiringDocumentsPort,
                 humanResourcesLookup,
-                identityProvisioning,
                 clock,
                 remindersProperties.resolveZoneId(),
                 new TransactionTemplate(transactionManager));

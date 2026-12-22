@@ -22,4 +22,14 @@ public interface SpringDataMedicalVisitRepository extends JpaRepository<MedicalV
             """)
     List<MedicalVisitJpaEntity> findUpcomingUnreminded(
             @Param("fromUtc") Instant fromUtc, @Param("toUtc") Instant toUtc);
+
+    @Query(
+            """
+            SELECT v FROM MedicalVisitJpaEntity v
+            WHERE v.carriedOut = false
+              AND v.scheduledAtUtc >= :fromUtc
+              AND v.scheduledAtUtc <= :toUtc
+            """)
+    List<MedicalVisitJpaEntity> findUpcomingOpenVisits(
+            @Param("fromUtc") Instant fromUtc, @Param("toUtc") Instant toUtc);
 }

@@ -1,5 +1,6 @@
 package com.sirh.buildingblocks.application.ports;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -23,6 +24,8 @@ public interface IdentityUserProvisioningService {
     Set<String> getRoleCodesByUserId(UUID userId);
 
     List<UserRecipient> findActiveRecipientsByRoleCodes(Set<String> roleCodes);
+
+    List<String> resolveRoleCodes(Collection<String> rawRoleCodes);
 
     record ProvisionedUser(UUID userId, String email, Set<String> roles) {}
 

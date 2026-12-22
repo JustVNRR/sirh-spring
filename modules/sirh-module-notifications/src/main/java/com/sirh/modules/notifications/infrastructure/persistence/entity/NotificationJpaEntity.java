@@ -50,6 +50,9 @@ public class NotificationJpaEntity extends BaseAuditableJpaEntity {
     @Column(name = "read_at_utc")
     private Instant readAtUtc;
 
+    @Column(name = "is_visible_in_app", nullable = false)
+    private boolean visibleInApp = true;
+
     @Column(name = "email_sent", nullable = false)
     private boolean emailSent;
 
@@ -141,6 +144,14 @@ public class NotificationJpaEntity extends BaseAuditableJpaEntity {
 
     public void setReadAtUtc(Instant readAtUtc) {
         this.readAtUtc = readAtUtc;
+    }
+
+    public boolean isVisibleInApp() {
+        return visibleInApp;
+    }
+
+    public void setVisibleInApp(boolean visibleInApp) {
+        this.visibleInApp = visibleInApp;
     }
 
     public boolean isEmailSent() {

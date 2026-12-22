@@ -83,9 +83,17 @@ public class IdentityDataSeeder implements ApplicationRunner {
 
     private void seedRolesAndDefaultMatrix() {
         Map<RoleCode, Set<String>> matrix = buildDefaultPermissionMatrix();
+        Set<RoleCode> manageNotificationRoles = Set.of(RoleCode.HR, RoleCode.ADMIN, RoleCode.SUPER_ADMIN);
         for (RoleCode roleCode : RoleCode.values()) {
-            if (roleRepository.findByCode(roleCode).isEmpty()) {
+            Role existing = roleRepository.findByCode(roleCode).orElse(null);
+            if (existing == null) {
                 roleRepository.save(Role.create(roleCode, matrix.getOrDefault(roleCode, Set.of())));
+            } else if (manageNotificationRoles.contains(roleCode)
+                    && !existing.getPermissionCodes().contains(PermissionCode.NOTIFICATIONS_MANAGE)) {
+                Set<String> updated = new HashSet<>(existing.getPermissionCodes());
+                updated.add(PermissionCode.NOTIFICATIONS_MANAGE);
+                existing.replacePermissions(updated);
+                roleRepository.save(existing);
             }
         }
     }

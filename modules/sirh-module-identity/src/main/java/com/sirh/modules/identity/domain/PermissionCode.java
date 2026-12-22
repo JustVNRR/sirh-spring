@@ -62,6 +62,7 @@ public final class PermissionCode {
     // Notifications
     public static final String NOTIFICATIONS_READ_SELF = "notifications:read:self";
     public static final String NOTIFICATIONS_WRITE_SELF = "notifications:write:self";
+    public static final String NOTIFICATIONS_MANAGE = "notifications:manage";
 
     // InternalLife
     public static final String COMMON_DOCS_READ = "common-docs:read";
@@ -141,6 +142,10 @@ public final class PermissionCode {
                 // Notifications
                 new Definition(NOTIFICATIONS_READ_SELF, "Notifications", "Read own notifications"),
                 new Definition(NOTIFICATIONS_WRITE_SELF, "Notifications", "Mark read and delete own notifications"),
+                new Definition(
+                        NOTIFICATIONS_MANAGE,
+                        "Notifications",
+                        "Manage notification policies and trigger health reminders"),
 
                 // InternalLife
                 new Definition(COMMON_DOCS_READ, "InternalLife", "Read common intranet documents"),

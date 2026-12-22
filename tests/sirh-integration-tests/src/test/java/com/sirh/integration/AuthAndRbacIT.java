@@ -130,7 +130,7 @@ class AuthAndRbacIT extends AbstractIntegrationTest {
         // Admin lists full permission catalog
         mockMvc.perform(get("/api/v1/permissions").header("Authorization", "Bearer " + adminJwt))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(56));
+                .andExpect(jsonPath("$.length()").value(57));
 
         // Admin CANNOT modify SUPER_ADMIN role permissions (403 anti-escalation)
         mockMvc.perform(put("/api/v1/roles/" + superAdminRoleId + "/permissions")

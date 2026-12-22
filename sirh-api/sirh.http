@@ -275,6 +275,30 @@ Authorization: Bearer {{accessToken}}
 POST {{baseUrl}}/api/v1/notifications/read-all
 Authorization: Bearer {{accessToken}}
 
+### 35b. List Configurable Notification Policies (notifications:manage)
+# @name listNotificationPolicies
+GET {{baseUrl}}/api/v1/notification-policies
+Authorization: Bearer {{accessToken}}
+
+### 35c. Update Notification Policy (notifications:manage)
+PUT {{baseUrl}}/api/v1/notification-policies/rqthExpiryAlert
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "isEnabled": true,
+  "inAppEnabled": true,
+  "emailEnabled": true,
+  "leadDays": [60, 30, 7],
+  "notifySubjectEmployee": true,
+  "targetRoleCodes": ["HR", "ADMIN"],
+  "rowVersion": "0"
+}
+
+### 35d. Manually Trigger Regulatory Health Reminders (notifications:manage)
+POST {{baseUrl}}/api/v1/admin/health-reminders/run
+Authorization: Bearer {{accessToken}}
+
 ### 36. List Welcome Kits (includes global null + contract-specific)
 GET {{baseUrl}}/api/v1/common-documents?isWelcomeKit=true&archived=false&page=1&pageSize=20
 Authorization: Bearer {{accessToken}}

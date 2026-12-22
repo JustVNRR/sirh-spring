@@ -16,6 +16,8 @@ public interface MedicalVisitRepository {
 
     List<MedicalVisit> findUpcomingUnreminded(Instant fromUtc, Instant toUtc);
 
+    List<MedicalVisit> findUpcomingOpenVisits(Instant fromUtc, Instant toUtc);
+
     MedicalVisit save(MedicalVisit visit);
 
     void deleteById(UUID id);

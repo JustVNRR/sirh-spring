@@ -36,6 +36,7 @@ sirh:
       run-at-hour-local: 4
       run-at-minute-local: 0
   notifications:
+    seed-on-startup: true
     email-retry:
       enabled: true
       interval-seconds: 60

@@ -17,12 +17,12 @@ A frontend-agnostic, production-grade Human Resources Information System (SIRH) 
 
 | Module | MariaDB Schema | Responsibilities |
 | :--- | :--- | :--- |
-| `sirh-module-identity` | `sirh_identity` | JWT auth, opaque SHA-256 refresh tokens with rotation/theft detection, account lockout, OTP password reset, 8 roles & 55 permissions |
+| `sirh-module-identity` | `sirh_identity` | JWT auth, opaque SHA-256 refresh tokens with rotation/theft detection, account lockout, OTP password reset, 8 roles & 57 permissions |
 | `sirh-module-organization` | `sirh_organization` | Companies (SIRET Luhn validation), Locations, Contract Types (system & custom), Department referentials |
 | `sirh-module-human-resources` | `sirh_hr` | Employees, encrypted PII & emergency contacts, Positions & reporting lines, Employee administrative dossier (RQTH / Resident Permits) |
 | `sirh-module-contracts` | `sirh_contracts` | Contract templates, 100% native Java PDF generation, employment contracts lifecycle, Job Sheets |
 | `sirh-module-health` | `sirh_health` | Occupational medical visits (medical confidentiality), daily regulatory reminder jobs |
-| `sirh-module-notifications` | `sirh_notifications` | Dedicated personal notification center, persist-first SMTP dispatch & background retry, `NotificationPublisher` contract |
+| `sirh-module-notifications` | `sirh_notifications` | Dedicated notification center, DB-backed configurable `notification_policies` & dynamic `reminder_dispatches`, persist-first SMTP retry, `NotificationPublisher` contract |
 | `sirh-module-internal-life` | `sirh_internal_life` | Common documents & welcome kits, CSE staff representatives directory, RSE idea box, structured onboarding quizzes |
 
 ### Key Security & Reliability Features
