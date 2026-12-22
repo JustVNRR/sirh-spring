@@ -56,6 +56,7 @@ class SecurityAuditEndpointsIT extends AbstractIntegrationTest {
             "/api/v1/medical-visits",
             "/api/v1/notifications",
             "/api/v1/notifications/unread-count",
+            "/api/v1/notification-policies",
             // Internal Life & Onboarding Quizzes
             "/api/v1/common-documents",
             "/api/v1/staff-representatives",
@@ -153,6 +154,25 @@ class SecurityAuditEndpointsIT extends AbstractIntegrationTest {
                         .param("scheduledAtUtc", "2026-12-10T09:00:00Z")
                         .header("Authorization", "Bearer " + employeeJwt))
                 .andExpect(status().isForbidden());
+
+        // 5b. Notification policies & admin reminders trigger: Employee & Manager -> 403
+        for (String nonHrJwt : List.of(employeeJwt, managerJwt)) {
+            mockMvc.perform(get("/api/v1/notification-policies").header("Authorization", "Bearer " + nonHrJwt))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(put("/api/v1/notification-policies/rqthExpiryAlert")
+                            .header("Authorization", "Bearer " + nonHrJwt)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of(
+                                    "isEnabled", true,
+                                    "inAppEnabled", true,
+                                    "emailEnabled", true,
+                                    "leadDays", List.of(30, 7),
+                                    "notifySubjectEmployee", true,
+                                    "targetRoleCodes", List.of("HR")))))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(post("/api/v1/admin/health-reminders/run").header("Authorization", "Bearer " + nonHrJwt))
+                    .andExpect(status().isForbidden());
+        }
 
         // 6. Internal Life & Quizzes: Employee cannot add staff representative or create quiz
         mockMvc.perform(post("/api/v1/staff-representatives")

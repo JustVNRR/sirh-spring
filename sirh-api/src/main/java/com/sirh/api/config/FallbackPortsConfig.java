@@ -4,12 +4,14 @@ import com.sirh.buildingblocks.application.DistributedJobLock;
 import com.sirh.buildingblocks.application.ports.ExpiringDocumentsPort;
 import com.sirh.buildingblocks.application.ports.HumanResourcesLookup;
 import com.sirh.buildingblocks.application.ports.NotificationLookup;
+import com.sirh.buildingblocks.application.ports.NotificationPolicyLookup;
 import com.sirh.buildingblocks.application.ports.NotificationPublisher;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -76,6 +78,35 @@ public class FallbackPortsConfig {
             public NotificationPublishResult publishBatch(Collection<PublishNotificationItem> items) {
                 return new NotificationPublishResult(0, 0);
             }
+
+            @Override
+            public NotificationPublishResult publishEvent(PublishEventNotificationRequest request) {
+                return new NotificationPublishResult(0, 0);
+            }
+
+            @Override
+            public NotificationPublishResult publishEventBatch(Collection<PublishEventNotificationRequest> requests) {
+                return new NotificationPublishResult(0, 0);
+            }
+        };
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(NotificationPolicyLookup.class)
+    public NotificationPolicyLookup fallbackNotificationPolicyLookup() {
+        return new NotificationPolicyLookup() {
+            @Override
+            public Optional<NotificationPolicySnapshot> findPolicy(String eventType) {
+                return Optional.empty();
+            }
+
+            @Override
+            public Set<ReminderDispatchKey> findExistingDispatches(Collection<ReminderDispatchKey> keys) {
+                return Set.of();
+            }
+
+            @Override
+            public void recordDispatches(Collection<ReminderDispatchKey> keys, Instant dispatchedAtUtc) {}
         };
     }
 

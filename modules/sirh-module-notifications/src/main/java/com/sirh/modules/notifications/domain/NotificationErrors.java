@@ -17,4 +17,23 @@ public final class NotificationErrors {
     public static DomainError invalidCategory(String raw) {
         return DomainError.validation("notifications.invalid_category", "Unknown notification category: " + raw);
     }
+
+    public static DomainError policyNotFound(String eventType) {
+        return DomainError.notFound(
+                "notification_policies.not_found", "Notification policy '" + eventType + "' was not found.");
+    }
+
+    public static DomainError policyValidation(String code, String message) {
+        return DomainError.validation(code, message);
+    }
+
+    public static DomainError policyVersionConflict() {
+        return DomainError.conflict(
+                "concurrency.conflict", "The resource was modified concurrently. Please refresh and retry.");
+    }
+
+    public static DomainError invalidRowVersion() {
+        return DomainError.validation(
+                "concurrency.invalid_row_version", "rowVersion must be a valid non-negative numeric version.");
+    }
 }

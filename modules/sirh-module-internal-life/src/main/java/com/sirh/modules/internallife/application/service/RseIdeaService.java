@@ -8,9 +8,9 @@ import com.sirh.buildingblocks.application.PagedRequest;
 import com.sirh.buildingblocks.application.PagedResult;
 import com.sirh.buildingblocks.application.StorageScope;
 import com.sirh.buildingblocks.application.StoredFileMetadata;
-import com.sirh.buildingblocks.application.ports.NotificationCategories;
+import com.sirh.buildingblocks.application.ports.NotificationEventTypes;
 import com.sirh.buildingblocks.application.ports.NotificationPublisher;
-import com.sirh.buildingblocks.application.ports.NotificationPublisher.PublishNotificationItem;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher.PublishEventNotificationRequest;
 import com.sirh.buildingblocks.application.ports.OrganizationLookup;
 import com.sirh.modules.internallife.application.dto.InternalLifeDtos.DownloadedInternalFile;
 import com.sirh.modules.internallife.application.dto.InternalLifeDtos.RseAttachmentMetadata;
@@ -197,15 +197,13 @@ public class RseIdeaService {
                 "Votre idée « " + saved.getTitle() + " » est passée au statut « " + statusLabel + " »." + commentSuffix,
                 MAX_NOTIFICATION_CONTENT_LENGTH);
 
-        notificationPublisher.publish(new PublishNotificationItem(
+        notificationPublisher.publishEvent(new PublishEventNotificationRequest(
+                NotificationEventTypes.RSE_IDEA_STATUS_CHANGED,
                 saved.getAuthorEmployeeId(),
-                NotificationCategories.RSE_UPDATE,
                 "RseIdea",
                 saved.getId(),
                 subject,
-                content,
-                null,
-                false));
+                content));
 
         return toResponse(saved);
     }

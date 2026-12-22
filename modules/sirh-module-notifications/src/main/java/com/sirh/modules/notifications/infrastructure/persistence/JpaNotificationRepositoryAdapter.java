@@ -44,7 +44,7 @@ public class JpaNotificationRepositoryAdapter implements NotificationRepository 
 
     @Override
     public long countUnreadByRecipient(UUID recipientEmployeeId) {
-        return springRepo.countByRecipientEmployeeIdAndReadFalse(recipientEmployeeId);
+        return springRepo.countByRecipientEmployeeIdAndVisibleInAppTrueAndReadFalse(recipientEmployeeId);
     }
 
     @Override
@@ -102,6 +102,7 @@ public class JpaNotificationRepositoryAdapter implements NotificationRepository 
         entity.setContent(n.getContent());
         entity.setRead(n.isRead());
         entity.setReadAtUtc(n.getReadAtUtc());
+        entity.setVisibleInApp(n.isVisibleInApp());
         entity.setEmailSent(n.isEmailSent());
         entity.setRecipientEmail(n.getRecipientEmail());
         entity.setEmailStatus(n.getEmailStatus());
@@ -121,6 +122,7 @@ public class JpaNotificationRepositoryAdapter implements NotificationRepository 
                 e.getContent(),
                 e.isRead(),
                 e.getReadAtUtc(),
+                e.isVisibleInApp(),
                 e.isEmailSent(),
                 e.getRecipientEmail(),
                 e.getEmailStatus(),

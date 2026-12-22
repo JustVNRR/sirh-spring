@@ -76,6 +76,7 @@ sirh:
       run-at-hour-local: ${SIRH_HEALTH_REMINDERS_HOUR:4}
       run-at-minute-local: ${SIRH_HEALTH_REMINDERS_MINUTE:0}
   notifications:
+    seed-on-startup: ${SIRH_NOTIFICATIONS_SEED_ON_STARTUP:true}
     email-retry:
       enabled: ${SIRH_NOTIFICATIONS_EMAIL_RETRY_ENABLED:true}
       interval-seconds: ${SIRH_NOTIFICATIONS_EMAIL_RETRY_INTERVAL_SECONDS:60}

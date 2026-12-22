@@ -80,5 +80,24 @@ class NotificationServiceTest {
 
         service.markAllAsRead(owner);
         verify(repo).markAllAsReadByRecipient(ownerId, fixedClock.instant());
+
+        // Email-only notifications (isVisibleInApp = false) behave as 404 on direct mutations
+        Notification emailOnly = Notification.create(
+                ownerId,
+                NotificationCategory.DOCUMENT_EXPIRY_ALERT,
+                "RqthCertificate",
+                refId,
+                "Email only",
+                "Hidden from inbox",
+                "owner@nova.fr",
+                true,
+                false);
+        when(repo.findById(emailOnly.getId())).thenReturn(Optional.of(emailOnly));
+        assertThatThrownBy(() -> service.markAsRead(owner, emailOnly.getId()))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("Notification not found");
+        assertThatThrownBy(() -> service.delete(owner, emailOnly.getId()))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("Notification not found");
     }
 }

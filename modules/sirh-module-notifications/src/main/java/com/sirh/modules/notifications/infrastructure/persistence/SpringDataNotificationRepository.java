@@ -18,6 +18,7 @@ public interface SpringDataNotificationRepository extends JpaRepository<Notifica
             """
             SELECT n FROM NotificationJpaEntity n
             WHERE n.recipientEmployeeId = :recipientEmployeeId
+              AND n.visibleInApp = true
               AND (:isRead IS NULL OR n.read = :isRead)
               AND (:category IS NULL OR n.category = :category)
             ORDER BY n.createdAtUtc DESC
@@ -28,14 +29,14 @@ public interface SpringDataNotificationRepository extends JpaRepository<Notifica
             @Param("category") NotificationCategory category,
             Pageable pageable);
 
-    long countByRecipientEmployeeIdAndReadFalse(UUID recipientEmployeeId);
+    long countByRecipientEmployeeIdAndVisibleInAppTrueAndReadFalse(UUID recipientEmployeeId);
 
     @Modifying(clearAutomatically = true)
     @Query(
             """
             UPDATE NotificationJpaEntity n
             SET n.read = true, n.readAtUtc = :readAtUtc, n.updatedAtUtc = :readAtUtc
-            WHERE n.recipientEmployeeId = :recipientEmployeeId AND n.read = false
+            WHERE n.recipientEmployeeId = :recipientEmployeeId AND n.visibleInApp = true AND n.read = false
             """)
     void markAllAsReadByRecipient(
             @Param("recipientEmployeeId") UUID recipientEmployeeId, @Param("readAtUtc") Instant readAtUtc);

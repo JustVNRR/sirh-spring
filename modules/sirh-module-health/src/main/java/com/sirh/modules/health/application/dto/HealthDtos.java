@@ -29,10 +29,6 @@ public final class HealthDtos {
 
     public record DownloadedHealthFile(String fileName, String contentType, byte[] content) {}
 
-    public record DailyReminderSummary(
-            int medicalVisitRemindersSent,
-            int document30DayRemindersSent,
-            int document7DayRemindersSent,
-            int notificationsCreated,
-            int emailsSent) {}
+    public record ReminderRunSummary(
+            int medicalVisitRemindersSent, int documentExpiryAlertsSent, int notificationsCreated, int emailsSent) {}
 }

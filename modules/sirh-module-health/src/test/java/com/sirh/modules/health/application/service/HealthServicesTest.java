@@ -3,7 +3,6 @@ package com.sirh.modules.health.application.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -18,13 +17,14 @@ import com.sirh.buildingblocks.application.ports.ExpiringDocumentsPort;
 import com.sirh.buildingblocks.application.ports.ExpiringDocumentsPort.ExpiringDocumentItem;
 import com.sirh.buildingblocks.application.ports.HumanResourcesLookup;
 import com.sirh.buildingblocks.application.ports.HumanResourcesLookup.EmployeeSummary;
-import com.sirh.buildingblocks.application.ports.IdentityUserProvisioningService;
-import com.sirh.buildingblocks.application.ports.IdentityUserProvisioningService.UserRecipient;
-import com.sirh.buildingblocks.application.ports.NotificationCategories;
+import com.sirh.buildingblocks.application.ports.NotificationEventTypes;
+import com.sirh.buildingblocks.application.ports.NotificationPolicyLookup;
+import com.sirh.buildingblocks.application.ports.NotificationPolicyLookup.NotificationPolicySnapshot;
+import com.sirh.buildingblocks.application.ports.NotificationPolicyLookup.ReminderDispatchKey;
 import com.sirh.buildingblocks.application.ports.NotificationPublisher;
 import com.sirh.buildingblocks.application.ports.NotificationPublisher.NotificationPublishResult;
-import com.sirh.buildingblocks.application.ports.NotificationPublisher.PublishNotificationItem;
-import com.sirh.modules.health.application.dto.HealthDtos.DailyReminderSummary;
+import com.sirh.buildingblocks.application.ports.NotificationPublisher.PublishEventNotificationRequest;
+import com.sirh.modules.health.application.dto.HealthDtos.ReminderRunSummary;
 import com.sirh.modules.health.application.ports.MedicalVisitRepository;
 import com.sirh.modules.health.domain.MedicalVisit;
 import com.sirh.modules.health.domain.MedicalVisit.StoredAttachment;
@@ -61,7 +61,6 @@ class HealthServicesTest {
                 .thenReturn(Optional.of(new EmployeeSummary(
                         employeeId, UUID.randomUUID(), "Camille", "Dubois", "cdubois@nova.fr", true)));
 
-        // Missing convocation -> 400 validation error
         assertThatThrownBy(() -> service.create(
                         employeeId,
                         MedicalVisitType.PERIODIC,
@@ -78,7 +77,6 @@ class HealthServicesTest {
                 .isInstanceOf(DomainException.class)
                 .hasMessageContaining("convocation");
 
-        // Stored visit cannot be read by manager (even direct manager!)
         StoredAttachment conv = new StoredAttachment("k1", "convocation.pdf", "application/pdf", 16L, "a".repeat(64));
         MedicalVisit visit = MedicalVisit.create(
                 employeeId,
@@ -99,7 +97,6 @@ class HealthServicesTest {
                 .isInstanceOf(DomainException.class)
                 .hasMessageContaining("Medical secrecy");
 
-        // Self employee can read their own visit
         CurrentUser selfActor = new CurrentUser(
                 UUID.randomUUID(),
                 employeeId,
@@ -111,28 +108,48 @@ class HealthServicesTest {
 
     @Test
     @SuppressWarnings("unchecked")
-    void dailyReminderJobDispatchesVisitAndDocumentExpiryAlertsViaPublisherInParisTime() {
+    void dailyReminderJobUsesDynamicPolicyThresholdsAndDispatchDeduplication() {
         MedicalVisitRepository visitRepo = mock(MedicalVisitRepository.class);
         NotificationPublisher publisher = mock(NotificationPublisher.class);
+        NotificationPolicyLookup policyLookup = mock(NotificationPolicyLookup.class);
         ExpiringDocumentsPort expiringPort = mock(ExpiringDocumentsPort.class);
         HumanResourcesLookup hrLookup = mock(HumanResourcesLookup.class);
-        IdentityUserProvisioningService identity = mock(IdentityUserProvisioningService.class);
 
         Clock fixedClock = Clock.fixed(Instant.parse("2026-12-01T03:00:00Z"), ZoneOffset.UTC); // 04:00 Europe/Paris
-        DailyRegulatoryReminderService reminderService =
-                new DailyRegulatoryReminderService(visitRepo, publisher, expiringPort, hrLookup, identity, fixedClock);
+        DailyRegulatoryReminderService reminderService = new DailyRegulatoryReminderService(
+                visitRepo, publisher, policyLookup, expiringPort, hrLookup, fixedClock);
+
+        when(policyLookup.findPolicy(NotificationEventTypes.MEDICAL_VISIT_REMINDER))
+                .thenReturn(Optional.of(new NotificationPolicySnapshot(
+                        NotificationEventTypes.MEDICAL_VISIT_REMINDER, true, true, true, List.of(5), true, List.of())));
+        when(policyLookup.findPolicy(NotificationEventTypes.RQTH_EXPIRY_ALERT))
+                .thenReturn(Optional.of(new NotificationPolicySnapshot(
+                        NotificationEventTypes.RQTH_EXPIRY_ALERT,
+                        true,
+                        true,
+                        true,
+                        List.of(60, 14),
+                        true,
+                        List.of("HR"))));
+        when(policyLookup.findPolicy(NotificationEventTypes.RESIDENT_PERMIT_EXPIRY_ALERT))
+                .thenReturn(Optional.of(new NotificationPolicySnapshot(
+                        NotificationEventTypes.RESIDENT_PERMIT_EXPIRY_ALERT,
+                        true,
+                        true,
+                        true,
+                        List.of(30, 7),
+                        true,
+                        List.of("HR"))));
 
         UUID empId = UUID.randomUUID();
-        UUID hrEmpId = UUID.randomUUID();
         UUID rqthDocId = UUID.randomUUID();
         UUID permitDocId = UUID.randomUUID();
 
         StoredAttachment conv = new StoredAttachment("k1", "conv.pdf", "application/pdf", 16L, "b".repeat(64));
-        // 10:00 UTC in December = 11:00 Europe/Paris
         MedicalVisit upcomingVisit = MedicalVisit.create(
                 empId,
                 MedicalVisitType.PERIODIC,
-                Instant.parse("2026-12-03T10:00:00Z"),
+                Instant.parse("2026-12-03T10:00:00Z"), // 11:00 Europe/Paris
                 "Paris",
                 "Dr. House",
                 false,
@@ -141,62 +158,61 @@ class HealthServicesTest {
                 conv,
                 null);
 
-        when(visitRepo.findUpcomingUnreminded(any(), any())).thenReturn(List.of(upcomingVisit));
+        when(visitRepo.findUpcomingOpenVisits(any(), any())).thenReturn(List.of(upcomingVisit));
         when(visitRepo.save(any())).thenAnswer(inv -> inv.getArgument(0));
-        when(publisher.publishBatch(any())).thenAnswer(inv -> {
-            Collection<PublishNotificationItem> items = inv.getArgument(0);
-            return new NotificationPublishResult(items.size(), items.size());
-        });
         when(hrLookup.findEmployeeById(empId))
                 .thenReturn(Optional.of(
                         new EmployeeSummary(empId, UUID.randomUUID(), "Camille", "Dubois", "cdubois@nova.fr", true)));
-        when(identity.findActiveRecipientsByRoleCodes(any()))
-                .thenReturn(List.of(new UserRecipient(UUID.randomUUID(), hrEmpId, "admin.rh@nova-conseil.fr")));
 
-        // RQTH expiring in 20 days (triggers J-30) + Resident Permit expiring in 5 days (triggers J-7)
-        when(expiringPort.findExpiringDocuments(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)))
+        // RQTH expiring in 40 days -> matches threshold 60; Permit expiring in 5 days -> smallest threshold 7
+        LocalDate rqthExpiry = LocalDate.of(2027, 1, 10);
+        LocalDate permitExpiry = LocalDate.of(2026, 12, 6);
+        when(expiringPort.findExpiringDocuments(LocalDate.of(2026, 12, 1), LocalDate.of(2027, 1, 30)))
                 .thenReturn(List.of(
                         new ExpiringDocumentItem(
-                                rqthDocId,
-                                empId,
-                                "RQTH_CERTIFICATE",
-                                "RQTH 2026",
-                                LocalDate.of(2026, 12, 21),
-                                null,
-                                null),
+                                rqthDocId, empId, "RQTH_CERTIFICATE", "RQTH 2027", rqthExpiry, null, null),
                         new ExpiringDocumentItem(
-                                permitDocId,
-                                empId,
-                                "RESIDENT_PERMIT",
-                                "Titre Séjour",
-                                LocalDate.of(2026, 12, 6),
-                                Instant.parse("2026-11-10T03:00:00Z"),
-                                null)));
+                                permitDocId, empId, "RESIDENT_PERMIT", "Titre Séjour", permitExpiry, null, null)));
 
-        DailyReminderSummary summary = reminderService.runDailyChecks();
+        // Simulate permit already dispatched for threshold 7 -> skipped
+        ReminderDispatchKey alreadySentPermitKey = new ReminderDispatchKey(
+                NotificationEventTypes.RESIDENT_PERMIT_EXPIRY_ALERT,
+                "ResidentPermit",
+                permitDocId,
+                7,
+                permitExpiry.atStartOfDay(ZoneOffset.UTC).toInstant());
+        when(policyLookup.findExistingDispatches(any())).thenReturn(Set.of(alreadySentPermitKey));
+        when(publisher.publishEventBatch(any())).thenReturn(new NotificationPublishResult(3, 3));
+
+        ReminderRunSummary summary = reminderService.runDailyChecks();
 
         assertThat(summary.medicalVisitRemindersSent()).isEqualTo(1);
-        assertThat(summary.document30DayRemindersSent()).isEqualTo(1);
-        assertThat(summary.document7DayRemindersSent()).isEqualTo(1);
-        assertThat(summary.notificationsCreated()).isEqualTo(5);
-        assertThat(summary.emailsSent()).isEqualTo(5);
-        assertThat(upcomingVisit.getReminderSentAtUtc()).isEqualTo(fixedClock.instant());
-        verify(expiringPort).markExpiryReminder30Sent(eq(rqthDocId), eq(fixedClock.instant()));
-        verify(expiringPort).markExpiryReminder7Sent(eq(permitDocId), eq(fixedClock.instant()));
+        assertThat(summary.documentExpiryAlertsSent()).isEqualTo(1);
+        assertThat(summary.notificationsCreated()).isEqualTo(3);
+        assertThat(summary.emailsSent()).isEqualTo(3);
 
-        ArgumentCaptor<Collection<PublishNotificationItem>> batchCaptor = ArgumentCaptor.forClass(Collection.class);
-        verify(publisher).publishBatch(batchCaptor.capture());
-        List<PublishNotificationItem> published = List.copyOf(batchCaptor.getValue());
-        assertThat(published).hasSize(5);
+        ArgumentCaptor<Collection<PublishEventNotificationRequest>> reqCaptor =
+                ArgumentCaptor.forClass(Collection.class);
+        verify(publisher).publishEventBatch(reqCaptor.capture());
+        List<PublishEventNotificationRequest> published = List.copyOf(reqCaptor.getValue());
+        assertThat(published).hasSize(2);
 
-        PublishNotificationItem visitNotification = published.stream()
-                .filter(i -> NotificationCategories.MEDICAL_VISIT_REMINDER.equals(i.category()))
+        PublishEventNotificationRequest visitReq = published.stream()
+                .filter(r -> NotificationEventTypes.MEDICAL_VISIT_REMINDER.equals(r.eventType()))
                 .findFirst()
                 .orElseThrow();
-        assertThat(visitNotification.referenceEntity()).isEqualTo("MedicalVisit");
-        assertThat(visitNotification.content()).contains("03/12/2026 à 11:00").doesNotContain("UTC");
+        assertThat(visitReq.content()).contains("03/12/2026 à 11:00").doesNotContain("UTC");
 
-        // Verify storage/validator constants kept clean
+        PublishEventNotificationRequest rqthReq = published.stream()
+                .filter(r -> NotificationEventTypes.RQTH_EXPIRY_ALERT.equals(r.eventType()))
+                .findFirst()
+                .orElseThrow();
+        assertThat(rqthReq.subject()).contains("(60j)");
+
+        ArgumentCaptor<Collection<ReminderDispatchKey>> dispatchCaptor = ArgumentCaptor.forClass(Collection.class);
+        verify(policyLookup).recordDispatches(dispatchCaptor.capture(), any());
+        assertThat(dispatchCaptor.getValue()).hasSize(2);
+
         assertThat(PDF_BYTES.length).isGreaterThan(0);
         assertThat(StorageScope.EMPLOYEE_SENSITIVE.isEncrypted()).isTrue();
         assertThat(new StoredFileMetadata(

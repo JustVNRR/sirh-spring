@@ -19,6 +19,7 @@ public final class Notification extends AuditableEntity {
     private final String content;
     private boolean read;
     private Instant readAtUtc;
+    private final boolean visibleInApp;
     private boolean emailSent;
     private final String recipientEmail;
     private NotificationEmailStatus emailStatus;
@@ -36,6 +37,7 @@ public final class Notification extends AuditableEntity {
             String content,
             boolean read,
             Instant readAtUtc,
+            boolean visibleInApp,
             boolean emailSent,
             String recipientEmail,
             NotificationEmailStatus emailStatus,
@@ -56,6 +58,7 @@ public final class Notification extends AuditableEntity {
         this.content = requireNonBlank(content, "content");
         this.read = read;
         this.readAtUtc = readAtUtc;
+        this.visibleInApp = visibleInApp;
         this.emailSent = emailSent;
         this.recipientEmail = normalizeOptional(recipientEmail);
         this.emailStatus = Objects.requireNonNull(emailStatus, "emailStatus must not be null");
@@ -73,6 +76,28 @@ public final class Notification extends AuditableEntity {
             String content,
             String recipientEmail,
             boolean sendEmail) {
+        return create(
+                recipientEmployeeId,
+                category,
+                referenceEntity,
+                referenceId,
+                subject,
+                content,
+                recipientEmail,
+                sendEmail,
+                true);
+    }
+
+    public static Notification create(
+            UUID recipientEmployeeId,
+            NotificationCategory category,
+            String referenceEntity,
+            UUID referenceId,
+            String subject,
+            String content,
+            String recipientEmail,
+            boolean sendEmail,
+            boolean visibleInApp) {
         String normalizedEmail = normalizeOptional(recipientEmail);
         boolean requestEmail = sendEmail && normalizedEmail != null;
         return new Notification(
@@ -85,6 +110,7 @@ public final class Notification extends AuditableEntity {
                 content,
                 false,
                 null,
+                visibleInApp,
                 false,
                 requestEmail ? normalizedEmail : null,
                 requestEmail ? NotificationEmailStatus.PENDING : NotificationEmailStatus.NOT_REQUESTED,
@@ -108,6 +134,7 @@ public final class Notification extends AuditableEntity {
             String content,
             boolean read,
             Instant readAtUtc,
+            boolean visibleInApp,
             boolean emailSent,
             String recipientEmail,
             NotificationEmailStatus emailStatus,
@@ -129,6 +156,7 @@ public final class Notification extends AuditableEntity {
                 content,
                 read,
                 readAtUtc,
+                visibleInApp,
                 emailSent,
                 recipientEmail,
                 emailStatus,
@@ -200,6 +228,10 @@ public final class Notification extends AuditableEntity {
 
     public Instant getReadAtUtc() {
         return readAtUtc;
+    }
+
+    public boolean isVisibleInApp() {
+        return visibleInApp;
     }
 
     public boolean isEmailSent() {
